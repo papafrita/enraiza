@@ -3,7 +3,8 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Wave from '../../components/Wave.astro';
 import Icon from '../../components/Icon.astro';
-import { getModelos, shapes, sizes, modeloHref } from '../../lib/modelos';
+import BuildDiagram from '../../components/BuildDiagram.astro';
+import { getModelos, categories, builds, sizes, modeloHref } from '../../lib/modelos';
 import { waLink } from '../../site.config';
 import medirPie from '../../assets/medir-pie.png';
 import manio from '../../assets/modelos/manio.png';
@@ -17,6 +18,8 @@ import handFinish from '../../assets/new_material/WhatsApp Image 2026-10-12 at 1
 import finishedBoots from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM (3).jpeg';
 
 const modelos = await getModelos();
+const filters = Object.entries(categories).filter(([key]) => modelos.some((m) => m.data.category === key));
+const countLabel = (n: number) => `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
 
 const steps = [
   { title: 'Selección de materiales', text: 'Elegimos cueros naturales de buena calidad con cuidado.', image: materialsAndTools, alt: 'Zapato de cuero junto a herramientas y materiales del taller' },
@@ -36,59 +39,79 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
 
 <Base
   title="Tienda"
-  description="Modelos de calzado respetuoso hechos a mano y a medida en Valdivia: Mañío, Tepa, Chilca y Korü. Guía para medir tu pie y tabla de tallas."
+  description="Modelos de calzado respetuoso hechos a mano y a medida en Valdivia, en confección ergonómica o barefoot. Guía para medir tu pie y tabla de tallas."
   ogImage={manio}
 >
   <section class="container intro">
-    <div class="intro-blob" aria-hidden="true"></div>
     <h1 class="h1">Tienda</h1>
     <p class="lead">
-      Cada par se hace a mano y a medida. Elige tu modelo y escríbenos: te ayudamos con la talla, el cuero y el tipo
-      de suela.
+      Cada par se hace a mano y a medida. Elige tu modelo y cómo confeccionarlo, ergonómico o barefoot, y escríbenos:
+      te ayudamos con la talla, el cuero y el tipo de suela.
     </p>
   </section>
 
-  <section class="container listing">
-    {
-      modelos.map((m, i) => (
-        <article class="split" style="--min:380px; --gap:clamp(32px,5vw,72px)">
-          <div class:list={['figure', { 'figure--right': i % 2 }]}>
-            <div
-              class="deco"
-              aria-hidden="true"
-              style={`left:-5%;top:-7%;width:34%;background:${i % 2 ? 'var(--sage-light)' : 'var(--orange)'}`}
-            />
-            <Picture
-              src={m.data.image}
-              alt={m.data.alt}
-              widths={[480, 760]}
-              sizes="(min-width: 1100px) 560px, (min-width: 820px) 45vw, 100vw"
-              formats={['avif', 'webp']}
-              fallbackFormat="jpg"
-              style={`aspect-ratio:4/3;border-radius:${shapes[m.data.shape]}`}
-            />
-          </div>
-          <div class="model-text">
-            <span class="kicker">{m.data.kind}</span>
-            <h2>{m.data.name}</h2>
-            <p class="lead">{m.data.description}</p>
-            <div class="btn-row">
-              <a href={modeloHref(m)} class="btn btn--orange btn--sm">
-                Ver modelo
-              </a>
-              <a
-                href={waLink(`Hola Enraíza, me interesa el modelo ${m.data.name}. ¿Me pueden ayudar con la talla?`)}
-                target="_blank"
-                rel="noopener"
-                class="btn btn--outline btn--sm"
-              >
-                Consultar por WhatsApp
-              </a>
+  <section class="container catalog" aria-label="Modelos">
+    <div class="catalog-bar" data-filters hidden>
+      <div class="filters" role="group" aria-label="Filtrar por tipo de calzado">
+        <button type="button" class="filter" data-filter="all" aria-pressed="true">Todos</button>
+        {
+          filters.map(([key, label]) => (
+            <button type="button" class="filter" data-filter={key} aria-pressed="false">
+              {label}
+            </button>
+          ))
+        }
+      </div>
+      <span class="catalog-count" data-count aria-live="polite">{countLabel(modelos.length)}</span>
+    </div>
+    <ul class="catalog-grid">
+      {
+        modelos.map((m) => (
+          <li data-category={m.data.category}>
+            <a href={modeloHref(m)} class="product">
+              <span class="product-photo">
+                <Picture
+                  src={m.data.image}
+                  alt={m.data.alt}
+                  widths={[400, 760]}
+                  sizes="(min-width: 1240px) 370px, (min-width: 940px) 30vw, (min-width: 620px) 45vw, 50vw"
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                />
+              </span>
+              <span class="product-name">{m.data.name}</span>
+              <span class="product-kind">{m.data.kind}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="confeccion" class="container builds">
+    <div class="builds-head">
+      <span class="kicker">Tú eliges cómo se hace</span>
+      <h2 class="h2">Un mismo modelo, dos formas de confeccionarlo</h2>
+      <p class="lead">Cualquiera de nuestros modelos se puede hacer ergonómico o barefoot. La diferencia está en los refuerzos.</p>
+    </div>
+    <div class="builds-grid">
+      {
+        builds.map((b, i) => (
+          <article class="build">
+            <BuildDiagram reinforced={i === 0} label={`Zapato ${b.label.toLowerCase()}: ${b.hint.toLowerCase()}`} />
+            <div class="build-text">
+              <h3>{b.label}</h3>
+              <span class="build-hint">{b.hint}</span>
+              <p>{b.text}</p>
             </div>
-          </div>
-        </article>
-      ))
-    }
+          </article>
+        ))
+      }
+    </div>
+    <p class="builds-help">
+      ¿No sabes cuál elegir?
+      <a href={waLink('Hola Enraíza, ¿me ayudan a elegir entre confección ergonómica y barefoot?')} target="_blank" rel="noopener">Escríbenos y te orientamos</a>.
+    </p>
   </section>
 
   <section class="container more-pairs">
@@ -238,6 +261,29 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
   </section>
 </Base>
 
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  if (bar) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...document.querySelectorAll<HTMLElement>('.catalog-grid > li')];
+    const count = bar.querySelector<HTMLElement>('[data-count]')!;
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+        let n = 0;
+        for (const li of items) {
+          li.hidden = f !== 'all' && li.dataset.category !== f;
+          if (!li.hidden) n++;
+        }
+        count.textContent = `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
+      });
+    }
+    bar.hidden = false;
+  }
+</script>
+
 <style>
   .intro {
     padding-top: clamp(40px, 6vw, 80px);
@@ -245,45 +291,86 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     display: flex;
     flex-direction: column;
     gap: 20px;
-    position: relative;
   }
-  .intro-blob {
-    position: absolute;
-    right: clamp(20px, 6vw, 80px);
-    top: clamp(24px, 4vw, 56px);
-    width: clamp(90px, 12vw, 160px);
-    aspect-ratio: 1;
-    border-radius: var(--shape-blob-a);
-    background: var(--sage-light);
-  }
-  .intro h1, .intro p { position: relative; }
-  .intro p { max-width: 52ch; }
+  .intro p { max-width: 56ch; }
 
-  .listing {
-    padding-top: 32px;
-    padding-bottom: clamp(40px, 5vw, 64px);
+  .catalog { padding-top: 24px; padding-bottom: clamp(48px, 6vw, 80px); }
+  .catalog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--sage-light);
+  }
+  .catalog-bar[hidden] { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter {
+    cursor: pointer;
+    font: 600 15px/1 var(--font-body);
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--sage-light);
+    background: transparent;
+    color: var(--ink);
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+  }
+  .filter:hover { border-color: var(--sage-dark); }
+  .filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  .catalog-count { font-size: 15px; color: var(--ink-soft); }
+  .catalog-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: clamp(32px, 4vw, 48px) 24px;
+  }
+  .product { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
+  .product-photo { display: block; overflow: hidden; border-radius: var(--radius-photo); background: var(--sand); margin-bottom: 12px; }
+  .product-photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 400ms ease; }
+  .product:hover .product-photo :global(img) { transform: scale(1.03); }
+  .product-name { font: 400 26px/1.15 var(--font-display); transition: color var(--ease); }
+  .product:hover .product-name { color: var(--sage-dark); }
+  .product-kind { font-size: 15px; color: var(--ink-soft); }
+  @media (max-width: 619px) {
+    .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+    .product-photo { margin-bottom: 8px; }
+    .product-name { font-size: 20px; }
+    .product-kind { font-size: 13px; line-height: 1.35; }
+  }
+
+  .builds { padding-bottom: clamp(56px, 7vw, 96px); display: flex; flex-direction: column; gap: 32px; }
+  .builds-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .builds-head h2 { max-width: 20ch; }
+  .builds-head p { max-width: 52ch; }
+  .builds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+  .build {
     display: flex;
     flex-direction: column;
-    gap: clamp(40px, 5vw, 64px);
+    gap: 24px;
+    background: var(--sand);
+    border-radius: 12px;
+    padding: clamp(24px, 3vw, 36px);
   }
-  /* Alterna imagen izq/der solo cuando hay 2 columnas (≥ ~880px). */
-  @media (min-width: 880px) {
-    .figure--right { order: 2; }
-  }
-  .model-text { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-  .model-text h2 { font-size: clamp(44px, 5vw, 68px); }
-  .model-text p { max-width: 38ch; }
-  .model-text .btn-row { gap: 10px; margin-top: 6px; }
+  .build :global(.build-diagram) { max-width: 360px; margin-inline: auto; }
+  .build-text { display: flex; flex-direction: column; gap: 8px; }
+  .build h3 { font-size: clamp(28px, 3vw, 36px); }
+  .build-hint { font: 600 13px/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage-dark); }
+  .build p { color: var(--ink-soft); max-width: 46ch; margin-top: 4px; }
+  .builds-help { font-size: 16px; color: var(--ink-soft); }
+  .builds-help a { font-weight: 600; }
 
   .more-pairs { padding-bottom: clamp(24px, 3vw, 40px); }
   .more-pairs-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 32px; }
   .more-pairs-head h2 { max-width: 18ch; }
   .more-pairs-head p { max-width: 50ch; }
-  .more-pairs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 20px; align-items: start; }
-  .more-pairs-grid figure { overflow: hidden; background: var(--sand); border-radius: 48px 48px 48px 14px; }
-  .more-pairs-grid figure:nth-child(2) { margin-top: 36px; border-radius: 999px 999px 48px 48px; }
-  .more-pairs-grid figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .more-pairs-grid figcaption { padding: 16px 20px 20px; font: 400 19px/1.2 var(--font-display); }
+  .more-pairs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px; align-items: start; }
+  .more-pairs-grid figure { margin: 0; }
+  .more-pairs-grid figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-photo); }
+  .more-pairs-grid figcaption { padding-top: 12px; font: 400 19px/1.2 var(--font-display); }
 
   .process {
     padding-top: clamp(24px, 3vw, 40px);
@@ -374,7 +461,6 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     .production-note { grid-template-columns: 1fr; }
     .production-clock { min-height: 96px; }
     .production-thanks { grid-column: auto; }
-    .more-pairs-grid figure:nth-child(2) { margin-top: 0; }
   }
   @media (max-width: 420px) {
     .process ol { grid-template-columns: 1fr; }

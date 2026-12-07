@@ -6,5 +6,5 @@
   "features": ["Elástico lateral", "Forro abrigado", "Suela flexible"],
   "image": "../../assets/modelos/tepa.png",
   "alt": "Botines Tepa color suela sobre hojas secas",
-  "shape": "arch"
+  "category": "botin"
 }

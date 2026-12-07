@@ -1,0 +1,49 @@
+---
+// Zapato de perfil; con `reinforced` se pintan los refuerzos de puntera y talón.
+interface Props {
+  reinforced?: boolean;
+  label: string;
+}
+const { reinforced = false, label } = Astro.props;
+const clipId = `upper-${reinforced ? 'ergo' : 'bare'}`;
+const upper =
+  'M18 92 C14 72 14 54 22 40 C36 40 52 46 66 54 C78 52 88 48 98 48 C140 54 180 62 208 70 C226 76 232 86 228 92 Z';
+---
+
+<svg class="build-diagram" viewBox="0 0 240 112" role="img" aria-label={label}>
+  <defs>
+    <clipPath id={clipId}><path d={upper} /></clipPath>
+  </defs>
+  <path d={upper} fill="var(--cream)" />
+  {
+    reinforced && (
+      <g clip-path={`url(#${clipId})`} fill="var(--orange)">
+        <path d="M0 0 H50 C46 60 48 80 56 112 H0 Z" />
+        <path d="M184 0 C176 60 176 84 182 112 H240 V0 Z" />
+      </g>
+    )
+  }
+  <path d="M26 86 H222" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+  <path d={upper} fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" />
+  <path
+    d="M106 50 L102 61 M118 52 L114 63 M130 54 L126 65"
+    stroke="var(--ink)"
+    stroke-width="2"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <rect x="12" y="91" width="222" height="9" rx="4.5" fill="var(--ink)" />
+  {
+    reinforced && (
+      <g class="build-diagram-labels">
+        <text x="30" y="26" text-anchor="middle">talón</text>
+        <text x="204" y="56" text-anchor="middle">puntera</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .build-diagram { display: block; width: 100%; height: auto; }
+  .build-diagram-labels { font: 600 11px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; fill: var(--orange-ink); }
+</style>

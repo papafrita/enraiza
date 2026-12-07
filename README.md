@@ -29,7 +29,7 @@ y no hay que cambiar código.
 |---|---|
 | WhatsApp, Instagram, email, dominio, mostrar/ocultar testimonios | `src/site.config.ts` |
 | Modelos (agregar uno = agregar un JSON + su foto) | `src/content/modelos/*.json`, fotos en `src/assets/modelos/` |
-| Tabla de tallas y tipos de suela | `src/lib/modelos.ts` |
+| Tabla de tallas, tipos de suela, confección (ergonómico/barefoot) y filtros de la tienda | `src/lib/modelos.ts` |
 | Colores, tipografía, botones, acordeón | `src/styles/global.css` |
 | Páginas | `src/pages/` |
 
@@ -44,5 +44,6 @@ Los favicons se generan desde el logo con `node scripts/favicons.mjs`.
 - [ ] Fechas, duración y valor de los talleres.
 - [ ] Confirmar horarios, nombres de los fundadores y email (página Contacto).
 - [ ] Confirmar tabla de tallas.
+- [ ] Confirmar textos de confección ergonómica / barefoot (`builds` en `src/lib/modelos.ts`).
 - [ ] Logo en SVG/PNG transparente (hoy se usa `mix-blend-mode: multiply` sobre PNG con fondo crema).
 - [ ] Fotos en alta resolución, sobre todo `medir-pie.png` y `taller-visita.png`.

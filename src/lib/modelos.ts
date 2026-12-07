@@ -3,13 +3,26 @@ import { url } from './url';
 
 export type Modelo = CollectionEntry<'modelos'>;
 
-// Formas orgánicas de la identidad (border-radius).
-export const shapes = {
-  blobA: '58% 42% 52% 48% / 46% 56% 44% 54%',
-  blobB: '44% 56% 40% 60% / 58% 42% 58% 42%',
-  arch: '240px 240px 40px 40px',
-  leaf: '40px 50% 40px 50%',
+// Filtros de la tienda, en el orden en que se muestran.
+export const categories = {
+  zapato: 'Zapatos',
+  botin: 'Botines',
+  alpargata: 'Alpargatas',
 } as const;
+
+// Todo modelo se puede confeccionar de cualquiera de las dos formas.
+export const builds = [
+  {
+    label: 'Ergonómico',
+    hint: 'Con refuerzos en puntera y talón',
+    text: 'Lleva refuerzos en la puntera y el talón que le dan estructura y protección, y ayudan a que el zapato mantenga su forma con el uso.',
+  },
+  {
+    label: 'Barefoot',
+    hint: 'Sin refuerzos, flexible por completo',
+    text: 'Sin refuerzos: el cuero queda blando y flexible de punta a talón, para que el pie se mueva libre y sienta el terreno.',
+  },
+];
 
 export async function getModelos(): Promise<Modelo[]> {
   const all = await getCollection('modelos');

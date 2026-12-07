@@ -6,5 +6,5 @@
   "features": ["Caña media", "Cordones", "Drop cero"],
   "image": "../../assets/modelos/koru.png",
   "alt": "Botines Korü negros sobre rocas",
-  "shape": "leaf"
+  "category": "botin"
 }

@@ -6,5 +6,5 @@
   "features": ["Liviano", "Cordones", "Horma ancha"],
   "image": "../../assets/modelos/chilca.png",
   "alt": "Zapatos Chilca de cuero café",
-  "shape": "blobB"
+  "category": "zapato"
 }

@@ -19,6 +19,8 @@
 
   --shape-blob-a: 58% 42% 52% 48% / 46% 56% 44% 54%;
   --shape-blob-b: 44% 56% 40% 60% / 58% 42% 58% 42%;
+  /* Fotos de calzado: rectas; las formas orgánicas quedan para la decoración. */
+  --radius-photo: 6px;
 
   --maxw: 1240px;
   --gutter: clamp(20px, 4vw, 48px);

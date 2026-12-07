@@ -6,7 +6,7 @@
   "features": ["Sin cordones", "Suela flexible", "Horma ancha"],
   "image": "../../assets/modelos/meli.jpg",
   "alt": "Alpargatas Melí de cuero rojo grabado sobre papel",
-  "shape": "blobB",
+  "category": "alpargata",
   "gallery": [
     { "src": "../../assets/modelos/meli-diseno.jpg", "alt": "Ficha de diseño del modelo Melí con boceto a línea y foto del par rojo" }
   ]

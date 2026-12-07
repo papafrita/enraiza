@@ -137,6 +137,8 @@ const testimonials = [
 </Base>
 
 <script>
+  import { initPicker } from '../lib/picker';
+
   // Abrir / cerrar los modales de "Nuestros modelos".
   document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -152,30 +154,7 @@ const testimonials = [
     });
   });
 
-  // Selector de talla / suela dentro de cada modal (misma lógica que la ficha en tienda).
-  document.querySelectorAll<HTMLElement>('[data-quickview-picker]').forEach((root) => {
-    const model = root.dataset.model!;
-    const number = root.dataset.wa!;
-    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
-    const reserve = root.querySelector<HTMLAnchorElement>('[data-reserve]')!;
-    const sizeBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-size]')];
-    const soleBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-sole]')];
-
-    let size: string | null = null;
-    let sole = soleBtns[0].dataset.sole!;
-
-    const render = () => {
-      sizeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
-      soleBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sole === sole)));
-      const soleText = sole.toLowerCase();
-      summary.textContent = `${model} · ${size ? 'talla ' + size : 'talla por definir'} · ${soleText}`;
-      const msg = `Hola Enraíza, quiero reservar el modelo ${model}${size ? ', talla ' + size : ''}, con ${soleText}.`;
-      reserve.href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
-    };
-
-    sizeBtns.forEach((b) => b.addEventListener('click', () => { size = b.dataset.size!; render(); }));
-    soleBtns.forEach((b) => b.addEventListener('click', () => { sole = b.dataset.sole!; render(); }));
-  });
+  document.querySelectorAll<HTMLElement>('[data-quickview-picker]').forEach(initPicker);
 </script>
 
 <style>

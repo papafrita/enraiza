@@ -14,7 +14,7 @@ const modelos = defineCollection({
       features: z.array(z.string()),
       image: image(),
       alt: z.string(),
-      shape: z.enum(['blobA', 'arch', 'blobB', 'leaf']),
+      category: z.enum(['zapato', 'botin', 'alpargata']),
       // Fotos adicionales (bocetos de diseño, otras vistas) para la ficha del modelo.
       gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
     }),

@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { shapes, modeloHref, sizes, soles, type Modelo } from '../lib/modelos';
-import { site } from '../site.config';
+import { modeloHref, builds, sizes, soles, type Modelo } from '../lib/modelos';
+import { reservation } from '../lib/picker';
 
 interface Props {
   modelo: Modelo;
@@ -11,9 +11,7 @@ const { modelo, offset = '0px' } = Astro.props;
 const m = modelo.data;
 const dialogId = `modelo-${modelo.id}`;
 const titleId = `${dialogId}-titulo`;
-const whatsappNumber = site.whatsapp.replace(/\D/g, '');
-const defaultMessage = `Hola Enraíza, quiero reservar el modelo ${m.name}, con ${soles[0].label.toLowerCase()}.`;
-const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaultMessage)}`;
+const initial = reservation(m.name, { sole: soles[0].label });
 ---
 
 <button
@@ -30,7 +28,7 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
     sizes="(min-width: 1100px) 290px, (min-width: 640px) 45vw, 100vw"
     formats={['avif', 'webp']}
     fallbackFormat="jpg"
-    style={`aspect-ratio:1/1;border-radius:${shapes[m.shape]}`}
+    style="aspect-ratio:4/3"
   />
   <span class="text">
     <span class="name">{m.name}</span>
@@ -39,7 +37,7 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
 </button>
 
 <dialog id={dialogId} class="quickview" aria-labelledby={titleId} data-quickview>
-  <div class="quickview-inner" data-quickview-picker data-model={m.name} data-wa={whatsappNumber}>
+  <div class="quickview-inner" data-quickview-picker data-model={m.name}>
     <button type="button" class="close" data-close aria-label={`Cerrar detalle de ${m.name}`}>✕</button>
     <div class="quickview-media">
       <Picture
@@ -49,7 +47,7 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
         sizes="(min-width: 940px) 420px, 100vw"
         formats={['avif', 'webp']}
         fallbackFormat="jpg"
-        style={`aspect-ratio:1;border-radius:${shapes[m.shape]}`}
+        style="aspect-ratio:1"
       />
     </div>
     <div class="quickview-info">
@@ -61,10 +59,22 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
       </ul>
 
       <div class="group">
+        <span class="group-title">Confección</span>
+        <div class="chips">
+          {builds.map((b) => (
+            <button type="button" class="chip option" data-option="build" data-value={b.label} aria-pressed="false">
+              <span class="option-label">{b.label}</span>
+              <span class="option-hint">{b.hint}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="group">
         <span class="group-title">Tu talla</span>
         <div class="chips">
           {sizes.map((s) => (
-            <button type="button" class="chip" data-size={s.talla} aria-pressed="false">{s.talla}</button>
+            <button type="button" class="chip" data-option="size" data-value={s.talla} aria-pressed="false">{s.talla}</button>
           ))}
         </div>
       </div>
@@ -73,18 +83,18 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
         <span class="group-title">Tipo de suela</span>
         <div class="chips">
           {soles.map((s, i) => (
-            <button type="button" class="chip sole" data-sole={s.label} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <span class="sole-label">{s.label}</span>
-              <span class="sole-hint">{s.hint}</span>
+            <button type="button" class="chip option" data-option="sole" data-value={s.label} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <span class="option-label">{s.label}</span>
+              <span class="option-hint">{s.hint}</span>
             </button>
           ))}
         </div>
       </div>
 
       <div class="summary">
-        <span data-summary aria-live="polite">{m.name} · talla por definir · {soles[0].label.toLowerCase()}</span>
+        <span data-summary aria-live="polite">{initial.summary}</span>
         <div class="summary-actions">
-          <a href={waHref} target="_blank" rel="noopener" class="btn btn--sage btn--sm" data-reserve>
+          <a href={initial.href} target="_blank" rel="noopener" class="btn btn--sage btn--sm" data-reserve>
             Reservar por WhatsApp
           </a>
           <a href={modeloHref(modelo)} class="detail-link">Ver ficha completa →</a>
@@ -113,8 +123,8 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
   }
   .model-card:hover { color: var(--sage-dark); }
   .model-card:hover :global(img) { transform: scale(1.015); }
-  .model-card :global(img) { width: 100%; object-fit: cover; transition: transform var(--ease); }
-  .text { display: flex; flex-direction: column; gap: 4px; padding: 0 10px; }
+  .model-card :global(img) { width: 100%; object-fit: cover; border-radius: var(--radius-photo); transition: transform var(--ease); }
+  .text { display: flex; flex-direction: column; gap: 4px; }
   .name { font: 400 28px/1.1 var(--font-display); }
   .kind { font-size: 15px; color: var(--ink-soft); }
 
@@ -152,7 +162,7 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
     line-height: 1;
   }
   .close:hover { background: var(--ink-hover); }
-  .quickview-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .quickview-media :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-photo); }
   .quickview-info { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   .quickview-info h3 { font-size: clamp(36px, 4vw, 56px); }
   .quickview-info .lead { font-size: 17px; }
@@ -175,9 +185,9 @@ const waHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaul
   }
   .chip:hover { border-color: var(--ink); }
   .chip[aria-pressed='true'] { background: var(--sage); color: var(--cream); }
-  .sole { height: auto; text-align: left; padding: 12px 18px; display: flex; flex-direction: column; gap: 2px; }
-  .sole-label { font: 600 15px/1.2 var(--font-body); }
-  .sole-hint { font: 400 13px/1.35 var(--font-body); }
+  .option { height: auto; text-align: left; padding: 12px 18px; display: flex; flex-direction: column; gap: 2px; }
+  .option-label { font: 600 15px/1.2 var(--font-body); }
+  .option-hint { font: 400 13px/1.35 var(--font-body); }
 
   .summary {
     display: flex;
