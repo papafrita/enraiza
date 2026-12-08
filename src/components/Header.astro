@@ -21,10 +21,15 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
 <header class="site-header">
   <nav class="container" aria-label="Principal">
     <a href={home} class="logo" aria-label="Enraíza, inicio">
-      <Image src={mark} alt="" height={40} densities={[1, 2]} loading="eager" />
-      <Image src={wordmark} alt="Enraíza" height={26} densities={[1, 2]} loading="eager" />
+      <Image src={mark} alt="" height={56} densities={[1, 2]} loading="eager" />
+      <Image src={wordmark} alt="Enraíza" height={36} densities={[1, 2]} loading="eager" />
     </a>
-    <ul>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <ul id="primary-nav">
       {
         nav.map((n) => (
           <li>
@@ -37,6 +42,28 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
     </ul>
   </nav>
 </header>
+
+<script>
+  const btn = document.querySelector('.menu-btn');
+  const list = document.getElementById('primary-nav');
+  const close = () => {
+    list?.classList.remove('open');
+    btn?.setAttribute('aria-expanded', 'false');
+    btn?.setAttribute('aria-label', 'Abrir menú');
+  };
+  btn?.addEventListener('click', () => {
+    const open = list?.classList.toggle('open') ?? false;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  });
+  list?.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => {
+    if (e.matches) close();
+  });
+</script>
 
 <style>
   .site-header {
@@ -53,6 +80,7 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
     align-items: center;
     flex-wrap: wrap;
     gap: 12px 28px;
+    position: relative;
   }
   .logo {
     text-decoration: none;
@@ -63,8 +91,8 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
   }
   /* Los PNG tienen fondo crema: multiply los funde con el fondo. */
   .logo img { width: auto; mix-blend-mode: multiply; }
-  .logo img:first-child { height: 40px; }
-  .logo img:last-child { height: 26px; }
+  .logo img:first-child { height: 56px; }
+  .logo img:last-child { height: 36px; }
   ul {
     list-style: none;
     margin: 0;
@@ -87,5 +115,64 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
   ul a[aria-current='page'] {
     background: var(--sage-light);
     color: var(--ink);
+  }
+  .menu-btn {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    nav {
+      flex-wrap: nowrap;
+      gap: 12px;
+      padding-block: 12px;
+    }
+    .logo img:first-child { height: 44px; }
+    .logo img:last-child { height: 28px; }
+    .menu-btn {
+      display: inline-flex;
+      flex: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--sage-pale);
+      cursor: pointer;
+    }
+    .menu-btn span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--ink);
+      transition: transform var(--ease), opacity var(--ease);
+    }
+    .menu-btn[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .menu-btn[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
+    .menu-btn[aria-expanded='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    ul {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 16px;
+      right: 16px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      background: var(--cream);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 12px 32px rgba(31, 58, 49, 0.18);
+      z-index: 20;
+    }
+    ul.open { display: flex; }
+    ul li { display: flex; }
+    ul a {
+      flex: 1;
+      font-size: 16px;
+      padding: 14px 18px;
+    }
   }
 </style>

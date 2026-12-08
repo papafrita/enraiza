@@ -1,0 +1,310 @@
+---
+// Par de pies lado a lado (vista superior + lateral) con los puntos clave a cada costado.
+import {
+  flatSole,
+  heelBlock,
+  heelTilt,
+  naturalBody,
+  naturalToes,
+  pointedShoe,
+  pointedUpper,
+  profile,
+  springSole,
+  squeezedBody,
+  squeezedToes,
+  toeTransform,
+  upper,
+  wideShoe,
+} from '../lib/foot-shapes';
+
+// Los trazos están dibujados para el pie derecho (vista superior) y con el talón a la izquierda (vista lateral).
+// Cada lado se espeja para que el par quede enfrentado y los marcadores miren hacia sus textos.
+const TOP_MIRROR = 234;
+const SIDE_MIRROR = 252;
+
+const sides = [
+  {
+    kind: 'trad',
+    title: 'Calzado tradicional',
+    mark: '✕',
+    topLabel:
+      'Pie izquierdo en calzado tradicional, visto desde arriba: la punta estrecha amontona los dedos y desvía el dedo gordo.',
+    sideLabel: 'El mismo pie visto de lado: el taco eleva el talón sobre una suela gruesa y rígida.',
+    topMarkers: [
+      { x: 186, y: 30, tx: 146, ty: 40 },
+      { x: 198, y: 118, tx: 167, ty: 112 },
+    ],
+    top: [
+      ['Punta estrecha', 'los dedos se amontonan y el dedo gordo se desvía hacia adentro.'],
+      ['Antepié angosto', 'roce y presión en el juanete y el meñique.'],
+    ],
+    side: [
+      ['Taco elevado', 'el peso se carga hacia adelante y altera la postura.'],
+      ['Suela rígida', 'el pie deja de sentir el suelo y el arco trabaja menos.'],
+    ],
+  },
+  {
+    kind: 'free',
+    title: 'Calzado respetuoso',
+    mark: '✓',
+    topLabel:
+      'Pie derecho en calzado respetuoso, visto desde arriba: la puntera ancha deja los dedos abiertos y rectos.',
+    sideLabel: 'El mismo pie visto de lado: talón y antepié a la misma altura sobre una suela delgada y flexible.',
+    topMarkers: [
+      { x: 186, y: 30, tx: 164, ty: 46 },
+      { x: 198, y: 118, tx: 176, ty: 112 },
+    ],
+    top: [
+      ['Puntera ancha', 'los dedos se abren libres, sin roce.'],
+      ['Antepié amplio', 'apoyo estable en todo el ancho del pie.'],
+    ],
+    side: [
+      ['Drop cero', 'talón y antepié a la misma altura, postura alineada.'],
+      ['Suela flexible', 'el pie se mueve libre y percibe el terreno.'],
+    ],
+  },
+];
+---
+
+<div class="pair">
+  <figure class="pair-card">
+    {
+      sides.map((s) => {
+        const trad = s.kind === 'trad';
+        const sideBadges = [
+          { n: 3, x: trad ? 10 : SIDE_MIRROR - 4, y: trad ? 96 : 80 },
+          { n: 4, x: trad ? 130 : SIDE_MIRROR - 130, y: 130 },
+        ];
+        return (
+          <>
+            <svg
+              class:list={['pair-top', `pair-top--${s.kind}`]}
+              viewBox="22 0 190 306"
+              role="img"
+              aria-label={s.topLabel}
+            >
+              <g transform={trad ? `translate(${TOP_MIRROR} 0) scale(-1 1)` : undefined}>
+                <path class="foot" d={trad ? squeezedBody : naturalBody} />
+                {(trad ? squeezedToes : naturalToes).map((t) => (
+                  <ellipse class="foot toe" cx={t.cx} cy={t.cy} rx={t.rx} ry={t.ry} transform={toeTransform(t)} />
+                ))}
+                {trad && (
+                  <g class="pressure">
+                    <path d="M40 96q-6 12 0 24" />
+                    <path d="M32 92q-8 16 0 32" />
+                    <path d="M168 82q6 10 2 22" />
+                  </g>
+                )}
+                <path class="shoe" d={trad ? pointedShoe : wideShoe} />
+                {s.topMarkers.map((m) => (
+                  <path class="leader" d={`M${m.x} ${m.y}L${m.tx} ${m.ty}`} />
+                ))}
+              </g>
+              {s.topMarkers.map((m, i) => (
+                <g class="badge" transform={`translate(${trad ? TOP_MIRROR - m.x : m.x} ${m.y})`}>
+                  <circle r="12" />
+                  <text dy="5">{i + 1}</text>
+                </g>
+              ))}
+            </svg>
+
+            <svg
+              class:list={['pair-side', `pair-side--${s.kind}`]}
+              viewBox="-14 -40 280 190"
+              role="img"
+              aria-label={s.sideLabel}
+            >
+              <defs>
+                <linearGradient id={`pair-fade-${s.kind}`} x1="0" y1="-40" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#000" />
+                  <stop offset="1" stop-color="#fff" />
+                </linearGradient>
+                <mask id={`pair-leg-${s.kind}`} maskUnits="userSpaceOnUse" x="-40" y="-60" width="340" height="220">
+                  <rect x="-40" y="-60" width="340" height="220" fill={`url(#pair-fade-${s.kind})`} />
+                </mask>
+              </defs>
+              <g transform={trad ? undefined : `translate(${SIDE_MIRROR} 0) scale(-1 1)`}>
+                <path class="ground" d="M0 108H262" />
+                <g mask={`url(#pair-leg-${s.kind})`}>
+                  {trad ? (
+                    <g transform={heelTilt}>
+                      <path class="foot" d={profile} />
+                      <path class="upper" d={pointedUpper} />
+                      <path class="sole sole--rigid" d={springSole} />
+                      <g class="pressure">
+                        <path d="M198 73q13-8 26 2" />
+                        <path d="M194 64q19-12 38 3" />
+                      </g>
+                    </g>
+                  ) : (
+                    <>
+                      <path class="foot" d={profile} />
+                      <path class="upper" d={upper} />
+                      <path class="sole" d={flatSole} />
+                    </>
+                  )}
+                </g>
+                {trad && <path class="sole sole--rigid" d={heelBlock} />}
+              </g>
+              {sideBadges.map((b) => (
+                <g class="badge badge--lg" transform={`translate(${b.x} ${b.y})`}>
+                  <circle r="16" />
+                  <text dy="6">{b.n}</text>
+                </g>
+              ))}
+            </svg>
+
+            <div class:list={['pair-points', `pair-points--${s.kind}`, `pair-points--${s.kind}-top`]}>
+              <p class="pair-head">
+                <span class="pair-mark" aria-hidden="true">{s.mark}</span>
+                {s.title}
+              </p>
+              <ol>
+                {s.top.map(([name, text], i) => (
+                  <li>
+                    <span class="num" aria-hidden="true">{i + 1}</span>
+                    <span><strong>{name}</strong>{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div class:list={['pair-points', `pair-points--${s.kind}`, `pair-points--${s.kind}-side`]}>
+              <ol start="3">
+                {s.side.map(([name, text], i) => (
+                  <li>
+                    <span class="num" aria-hidden="true">{i + 3}</span>
+                    <span><strong>{name}</strong>{text}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </>
+        );
+      })
+    }
+  </figure>
+</div>
+
+<style>
+  .pair { container-type: inline-size; min-width: 0; }
+  .pair-card {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 48px 72px 16px 64px;
+    padding: clamp(20px, 3vw, 40px) clamp(16px, 3vw, 40px);
+    display: grid;
+    /* Por defecto: pies arriba y textos abajo (cabe al lado del título). */
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'ltop rtop'
+      'lside rside'
+      'ltop-text rtop-text'
+      'lside-text rside-text';
+    gap: 16px clamp(12px, 2vw, 28px);
+    align-items: start;
+  }
+  @container (min-width: 1000px) {
+    .pair-card {
+      grid-template-columns: 1fr minmax(140px, 200px) minmax(140px, 200px) 1fr;
+      grid-template-areas:
+        'ltop-text ltop rtop rtop-text'
+        'lside-text lside rside rside-text';
+      align-items: center;
+    }
+  }
+  @container (max-width: 520px) {
+    .pair-card {
+      column-gap: 12px;
+      grid-template-areas:
+        'ltop rtop'
+        'lside rside'
+        'ltop-text ltop-text'
+        'lside-text lside-text'
+        'rtop-text rtop-text'
+        'rside-text rside-text';
+    }
+  }
+
+  .pair-top--trad { grid-area: ltop; }
+  .pair-top--free { grid-area: rtop; }
+  .pair-side--trad { grid-area: lside; }
+  .pair-side--free { grid-area: rside; }
+  .pair-points--trad-top { grid-area: ltop-text; }
+  .pair-points--trad-side { grid-area: lside-text; }
+  .pair-points--free-top { grid-area: rtop-text; }
+  .pair-points--free-side { grid-area: rside-text; }
+
+  .pair-card > svg { width: 100%; height: auto; overflow: visible; justify-self: center; }
+  .pair-top { max-width: 220px; }
+  .pair-side { max-width: 260px; }
+
+  .foot { fill: var(--orange); }
+  .toe { stroke: var(--cream); stroke-width: 3; paint-order: stroke; }
+  .pair-top--trad .foot, .pair-side--trad .foot { fill: var(--orange-soft); }
+  .pressure path { fill: none; stroke: var(--orange-ink); stroke-width: 3; stroke-linecap: round; }
+  .shoe { fill: none; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .pair-top--trad .shoe { stroke: var(--ink); }
+  .pair-top--free .shoe { stroke: var(--sage-dark); stroke-dasharray: 9 6; }
+  .ground { stroke: var(--sage); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 8; }
+  .sole { fill: var(--sage-dark); }
+  .sole--rigid { fill: var(--ink); }
+  .upper { fill: none; stroke: var(--sage-dark); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 8 5; }
+  .pair-side--trad .upper { stroke: var(--ink); stroke-dasharray: none; }
+  .leader { fill: none; stroke-width: 2; }
+  .pair-top--trad .leader { stroke: var(--ink); }
+  .pair-top--free .leader { stroke: var(--sage-dark); }
+  .badge text { font: 400 14px/1 var(--font-display); fill: var(--cream); text-anchor: middle; }
+  .badge--lg text { font-size: 18px; }
+  .pair-top--trad .badge circle, .pair-side--trad .badge circle { fill: var(--ink); }
+  .pair-top--free .badge circle, .pair-side--free .badge circle { fill: var(--sage-dark); }
+
+  .pair-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 400 clamp(19px, 1.9vw, 23px)/1.15 var(--font-display);
+    margin-bottom: 18px;
+  }
+  .pair-mark {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 700 14px/1 var(--font-body);
+  }
+  .pair-points--trad .pair-mark { background: var(--ink); color: var(--cream); }
+  .pair-points--free .pair-mark { background: var(--orange); color: var(--ink); }
+
+  .pair-points ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  .pair-points li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+  .pair-points strong { display: block; font: 400 18px/1.2 var(--font-display); color: var(--ink); margin-bottom: 2px; }
+  .num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 400 15px/1 var(--font-display);
+    color: var(--cream);
+  }
+  .pair-points--trad .num { background: var(--ink); }
+  .pair-points--free .num { background: var(--sage-dark); }
+
+  .pair-head { margin-bottom: 14px; }
+  .pair-points ol { gap: 14px; }
+  .pair-points--trad-side, .pair-points--free-side { margin-top: -6px; }
+  @container (min-width: 1000px) {
+    .pair-points--trad { text-align: right; }
+    .pair-points--trad li, .pair-points--trad .pair-head { flex-direction: row-reverse; }
+    .pair-head { margin-bottom: 18px; }
+    .pair-points ol { gap: 22px; }
+    .pair-points--trad-side, .pair-points--free-side { margin-top: 0; }
+  }
+  @container (max-width: 520px) {
+    .pair-points--free-top { margin-top: 12px; }
+  }
+</style>

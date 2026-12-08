@@ -1,7 +1,7 @@
 ---
 import Wave from './Wave.astro';
 import Icon from './Icon.astro';
-import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
+import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.config';
 ---
 
 <Wave variant="footer" />
@@ -17,11 +17,18 @@ import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
         <a href={igLink} target="_blank" rel="noopener" aria-label="Instagram" class="round round--ig">
           <Icon name="instagram" size={24} color="var(--ink)" strokeWidth={2.4} />
         </a>
+        <a href={fbLink} target="_blank" rel="noopener" aria-label="Facebook" class="round round--fb">
+          <Icon name="facebook" size={24} color="var(--ink)" strokeWidth={2.4} />
+        </a>
+        <a href={mailLink} aria-label="Email" class="round round--mail">
+          <Icon name="mail" size={24} color="var(--ink)" strokeWidth={2.4} />
+        </a>
       </div>
     </div>
     <div class="follow">
       <span class="label">Síguenos</span>
       <a href={igLink} target="_blank" rel="noopener" class="handle">{igHandle}</a>
+      <a href={fbLink} target="_blank" rel="noopener" class="fb">Facebook</a>
       <a href={mailLink} class="email">{site.email}</a>
       <span>{site.address} · Chile</span>
     </div>
@@ -38,10 +45,10 @@ import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 40px;
   }
-  .talk { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  .talk { display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center; }
   h2 { font-size: clamp(32px, 3.6vw, 48px); color: var(--cream); }
   .talk p { font-size: 17px; max-width: 34ch; color: var(--sage-pale); }
-  .socials { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .socials { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
   .round {
     width: 56px;
     height: 56px;
@@ -55,6 +62,10 @@ import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
   .round--wa:hover { background: var(--orange-hover); }
   .round--ig { background: var(--sage-light); }
   .round--ig:hover { background: var(--sage-pale); }
+  .round--fb { background: var(--cream); }
+  .round--fb:hover { background: var(--sand); }
+  .round--mail { background: var(--sage-pale); }
+  .round--mail:hover { background: var(--sage-light); }
   .follow { display: flex; flex-direction: column; gap: 10px; font-size: 16px; color: var(--sage-pale); }
   .label {
     font: 600 13px/1 var(--font-body);
@@ -65,6 +76,25 @@ import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
   .follow a { text-decoration: none; transition: color var(--ease); }
   .follow a:hover { color: var(--orange); }
   .handle { color: var(--cream); font: 400 24px/1.2 var(--font-display); }
+  .fb { color: var(--sage-light); font: 400 20px/1.2 var(--font-display); }
   .email { color: var(--sage-pale); margin-top: 10px; }
-  .legal { padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--sage-light); }
+  .legal { padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--sage-light); text-align: center; }
+  @media (max-width: 640px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding-top: 20px;
+      padding-bottom: 12px;
+    }
+    .talk { gap: 12px; }
+    h2 { font-size: 30px; }
+    .talk p { display: none; }
+    .socials { gap: 10px; }
+    .round { width: 44px; height: 44px; }
+    .follow { display: none; }
+    .handle { font-size: 20px; }
+    .fb { font-size: 18px; }
+    .email { margin-top: 6px; }
+    .legal { padding-top: 12px; padding-bottom: 24px; font-size: 13px; }
+  }
 </style>

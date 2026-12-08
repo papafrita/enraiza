@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Wave from '../components/Wave.astro';
 import Accordion from '../components/Accordion.astro';
-import { igHandle, igLink, waTaller } from '../site.config';
+import { igHandle, igLink, fbLink, waTaller } from '../site.config';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
 import craftDetail from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM (2).jpeg';
 import workshopWide from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM (1).jpeg';
@@ -143,11 +143,12 @@ const faqs: [string, string][] = [
       <h2 class="h2">Próximas fechas</h2>
       <p class="lead">
         Abrimos grupos pequeños durante el año. Escríbenos para saber la próxima fecha, duración y valor, o síguenos
-        en Instagram para enterarte primero.
+        en Instagram y Facebook para enterarte primero.
       </p>
       <div class="btn-row">
         <a href={waTaller} target="_blank" rel="noopener" class="btn btn--sage btn--sm">Consultar por WhatsApp</a>
         <a href={igLink} target="_blank" rel="noopener" class="btn btn--outline btn--sm ig">{igHandle}</a>
+        <a href={fbLink} target="_blank" rel="noopener" class="btn btn--outline btn--sm ig">Facebook</a>
       </div>
     </div>
   </section>

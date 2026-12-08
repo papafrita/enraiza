@@ -6,14 +6,16 @@ export const site = {
   whatsapp: '56939362967',
   address: 'Yungay 735, Valdivia',
   instagram: 'enraizazapatos',
+  facebook: 'https://www.facebook.com/Enraizacalzado',
   // PENDIENTE: confirmar con el cliente.
-  email: 'taller@enraizazapatos.cl',
+  email: 'enraizacontacto@gmail.com',
   // Los testimonios actuales son de ejemplo: dejar en false hasta tener reales.
   showTestimonials: true,
 };
 
 export const igHandle = '@' + site.instagram;
 export const igLink = `https://instagram.com/${site.instagram}`;
+export const fbLink = site.facebook;
 export const mailLink = `mailto:${site.email}`;
 
 export function waLink(text: string): string {

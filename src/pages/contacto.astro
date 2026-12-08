@@ -3,11 +3,11 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Accordion from '../components/Accordion.astro';
-import { site, igHandle, igLink, mailLink, waGeneral } from '../site.config';
+import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.config';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
 
 const visitInfo = [
-  { icon: 'map-pin', title: 'Taller botánico & escuela de oficio', text: `${site.address}, Región de Los Ríos.` },
+  { icon: 'map-pin', title: 'Vitrina colaborativa La Factoría', text: `${site.address}, Región de Los Ríos.` },
   { icon: 'clock', title: 'Horarios de prueba (previa cita)', text: 'Martes a viernes: 10:00 a 13:00 / 15:30 a 19:00 hrs. Sábados: mañanas dedicadas a pruebas y retiro de pares.' },
   { icon: 'users', title: 'Trato directo con los zapateros', text: 'Atención directa con Rodrigo Valenzuela y Camila Soto, fundadores y artesanos de Enraíza.' },
 ] as const;
@@ -28,7 +28,7 @@ const jsonLd = {
   url: Astro.site?.href,
   email: site.email,
   telephone: '+' + site.whatsapp.replace(/\D/g, ''),
-  sameAs: [igLink],
+  sameAs: [igLink, fbLink],
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Yungay 735',
@@ -76,6 +76,9 @@ const jsonLd = {
         <a href={igLink} target="_blank" rel="noopener" class="pill">
           <Icon name="instagram" size={18} color="var(--ink)" strokeWidth={2.5} />{igHandle}
         </a>
+        <a href={fbLink} target="_blank" rel="noopener" class="pill">
+          <Icon name="facebook" size={18} color="var(--ink)" strokeWidth={2.5} />Facebook
+        </a>
         <a href={mailLink} class="pill">
           <Icon name="mail" size={18} color="var(--ink)" strokeWidth={2.5} />{site.email}
         </a>
@@ -93,9 +96,6 @@ const jsonLd = {
           formats={['avif', 'webp']}
           fallbackFormat="jpg"
         />
-        <span class="badge badge--photo">
-          <Icon name="leaf" size={16} color="var(--sage-dark)" />Espacio libre de químicos nocivos
-        </span>
       </div>
       <div class="map">
         <iframe
@@ -138,6 +138,11 @@ const jsonLd = {
         <span class="card-label"><Icon name="instagram" size={26} color="var(--ink)" strokeWidth={2} />Instagram</span>
         <span class="card-title">{igHandle}</span>
         <span class="card-text">Nuevos modelos, fechas de talleres y el día a día del taller.</span>
+      </a>
+      <a href={fbLink} target="_blank" rel="noopener" class="card card--fb">
+        <span class="card-label"><Icon name="facebook" size={26} color="var(--ink)" strokeWidth={2} />Facebook</span>
+        <span class="card-title">Enraíza</span>
+        <span class="card-text">Síguenos también en Facebook para novedades y talleres.</span>
       </a>
     </div>
   </section>
@@ -221,7 +226,6 @@ const jsonLd = {
     padding: 10px 16px;
     border-radius: 999px;
   }
-  .badge--photo { left: 5%; top: 8%; }
   .badge--map {
     left: 50%;
     bottom: 16px;
@@ -297,6 +301,8 @@ const jsonLd = {
   .card--wa:hover { background: var(--ink-hover); color: var(--cream); }
   .card--ig { background: var(--orange); color: var(--ink); border-radius: 40px 64px 40px 64px; }
   .card--ig:hover { background: var(--orange-hover); color: var(--ink); }
+  .card--fb { background: var(--sage-light); color: var(--ink); border-radius: 64px 40px 40px 64px; }
+  .card--fb:hover { background: var(--sage-pale); color: var(--ink); }
   .card-label {
     display: flex;
     align-items: center;

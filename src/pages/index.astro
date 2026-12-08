@@ -4,6 +4,7 @@ import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Wave from '../components/Wave.astro';
 import ModelQuickView from '../components/ModelQuickView.astro';
+import FootPair from '../components/FootPair.astro';
 import { getModelos } from '../lib/modelos';
 import { site } from '../site.config';
 import foot from '../assets/foot.png';
@@ -61,13 +62,16 @@ const testimonials = [
 
   <Wave variant="sage" />
   <section class="band">
-    <div class="container split why" style="--min:380px; --gap:clamp(32px,5vw,80px)">
-      <div class="why-text">
-        <h2 class="h2">¿Por qué elegir calzado respetuoso?</h2>
-        <p>
-          Los pies están diseñados para moverse, expandirse y adaptarse al terreno. Muchos zapatos tradicionales
-          alteran esa función con hormas estrechas, suelas rígidas o tacos elevados.
-        </p>
+    <div class="container why">
+      <div class="why-top">
+        <div class="why-text">
+          <h2 class="h2">¿Por qué elegir calzado respetuoso?</h2>
+          <p>
+            Los pies están diseñados para moverse, expandirse y adaptarse al terreno. Muchos zapatos tradicionales
+            alteran esa función con hormas estrechas, suelas rígidas o tacos elevados.
+          </p>
+        </div>
+        <FootPair />
       </div>
       <ul class="checks why-list">
         {
@@ -195,7 +199,21 @@ const testimonials = [
   }
 
   /* Por qué */
-  .why { padding-block: clamp(24px, 4vw, 48px); }
+  .why {
+    padding-block: clamp(24px, 4vw, 48px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 48px);
+  }
+  .why-top {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.6fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .why-top { grid-template-columns: 1fr; }
+  }
   .why-text { display: flex; flex-direction: column; gap: 24px; }
   .why-text p { font-size: 19px; max-width: 40ch; }
   .why-list { flex-wrap: wrap; }
