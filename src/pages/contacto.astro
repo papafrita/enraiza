@@ -3,14 +3,10 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Accordion from '../components/Accordion.astro';
+import { url } from '../lib/url';
 import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.config';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
-
-const visitInfo = [
-  { icon: 'map-pin', title: 'Vitrina colaborativa La Factoría', text: `${site.address}, Región de Los Ríos.` },
-  { icon: 'clock', title: 'Horarios de prueba (previa cita)', text: 'Martes a viernes: 10:00 a 13:00 / 15:30 a 19:00 hrs. Sábados: mañanas dedicadas a pruebas y retiro de pares.' },
-  { icon: 'users', title: 'Trato directo con los zapateros', text: 'Atención directa con Rodrigo Valenzuela y Camila Soto, fundadores y artesanos de Enraíza.' },
-] as const;
+import sala from '../assets/donde/sala.jpg';
 
 const faqs: [string, string][] = [
   ['¿Cómo sé cuál es mi talla?', 'Mide tu pie descalzo del talón al dedo más largo y revisa la guía de tallas. Si tienes dudas, te ayudamos por WhatsApp.'],
@@ -44,74 +40,23 @@ const jsonLd = {
 ---
 
 <Base
-  title="Contacto y visitas al taller"
-  description={`Visítanos en ${site.address} para medir tus pies y probar calces. Encargos a medida por WhatsApp e Instagram.`}
+  title="Contacto y encargos a medida"
+  description={`Encarga tu par a medida por WhatsApp, Instagram, Facebook o email. También puedes visitarnos en ${site.address}, Valdivia.`}
   ogImage={workshop}
   jsonLd={jsonLd}
 >
-  <section class="container split visits" style="--gap:clamp(40px,6vw,72px)">
-    <div class="visits-text">
-      <span class="kicker">Encuentro en Valdivia</span>
-      <h1>Visitas al taller &amp; asesoría presencial</h1>
-      <p class="lead">
-        Si estás o visitas el sur, te recibimos en nuestro taller para medir tus pies personalmente, probar
-        calces en movimiento y compartir una infusión de hierbas locales mientras conversamos sobre tus pies.
-      </p>
-      <ul class="visit-info">
-        {
-          visitInfo.map((v) => (
-            <li>
-              <span class="visit-icon">
-                <Icon name={v.icon} size={22} color="var(--sage-dark)" />
-              </span>
-              <div>
-                <h2>{v.title}</h2>
-                <p>{v.text}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="pills">
-        <a href={igLink} target="_blank" rel="noopener" class="pill">
-          <Icon name="instagram" size={18} color="var(--ink)" strokeWidth={2.5} />{igHandle}
-        </a>
-        <a href={fbLink} target="_blank" rel="noopener" class="pill">
-          <Icon name="facebook" size={18} color="var(--ink)" strokeWidth={2.5} />Facebook
-        </a>
-        <a href={mailLink} class="pill">
-          <Icon name="mail" size={18} color="var(--ink)" strokeWidth={2.5} />{site.email}
-        </a>
-      </div>
-    </div>
-
-    <div class="visual">
-      <div class="figure">
-        <div class="deco" aria-hidden="true" style="right:-6%;top:-6%;width:34%;background:var(--orange)"></div>
-        <Picture
-          src={workshop}
-          alt="Artesana de Enraíza trabajando en un zapato dentro del taller"
-          widths={[330]}
-          sizes="(min-width: 940px) 560px, 100vw"
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-        />
-      </div>
-      <div class="map">
-        <iframe
-          title={`Mapa: ${site.address}`}
-          src={`https://maps.google.com/maps?q=${encodeURIComponent(`${site.address}, Chile`)}&output=embed`}
-          loading="lazy"></iframe>
-        <span class="badge badge--map">
-          <Icon name="map-pin" size={16} color="var(--orange-ink)" />{site.address}
-        </span>
-      </div>
-    </div>
+  <section class="container head">
+    <span class="kicker">Encargos a medida</span>
+    <h1 class="h1">Encargos a medida &amp; contacto</h1>
+    <p class="lead">
+      Cuéntanos qué modelo te gusta, cómo quieres confeccionarlo y tu talla aproximada: te respondemos con los
+      detalles y el presupuesto.
+    </p>
   </section>
 
   <section class="container orders">
     <form class="order-form" data-wa-form data-wa={site.whatsapp.replace(/\D/g, '')}>
-      <h2>Encargos a medida &amp; contacto</h2>
+      <h2>Solicita tu presupuesto</h2>
       <label>
         Tu nombre
         <input name="nombre" required autocomplete="name" />
@@ -128,7 +73,7 @@ const jsonLd = {
       <span class="form-note">Se abrirá WhatsApp con tu mensaje listo para enviar.</span>
     </form>
 
-    <div class="cards">
+    <div class="cards" aria-label="Canales directos">
       <a href={waGeneral} target="_blank" rel="noopener" class="card card--wa">
         <span class="card-label"><Icon name="whatsapp" size={28} color="var(--cream)" />WhatsApp</span>
         <span class="card-title">+56 9 3936 2967</span>
@@ -142,9 +87,33 @@ const jsonLd = {
       <a href={fbLink} target="_blank" rel="noopener" class="card card--fb">
         <span class="card-label"><Icon name="facebook" size={26} color="var(--ink)" strokeWidth={2} />Facebook</span>
         <span class="card-title">Enraíza</span>
-        <span class="card-text">Síguenos también en Facebook para novedades y talleres.</span>
+        <span class="card-text">Novedades y talleres, también en Facebook.</span>
+      </a>
+      <a href={mailLink} class="card card--mail">
+        <span class="card-label"><Icon name="mail" size={26} color="var(--ink)" strokeWidth={2} />Email</span>
+        <span class="card-title card-title--sm">{site.email}</span>
+        <span class="card-text">Para consultas con más calma.</span>
       </a>
     </div>
+  </section>
+
+  <section class="container">
+    <a href={url('/donde-nos-encuentras/')} class="visit-card">
+      <Picture
+        src={sala}
+        alt=""
+        widths={[160, 240]}
+        sizes="120px"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        class="visit-photo"
+      />
+      <span class="visit-copy">
+        <strong>¿Prefieres venir en persona?</strong>
+        Visítanos en {site.address}: ve los modelos, mide tus pies y prueba tu talla.
+      </span>
+      <span class="visit-cta">Ver mapa, horarios y recorrido →</span>
+    </a>
   </section>
 
   <section class="container split faq" style="--min:360px; --gap:clamp(32px,5vw,72px)">
@@ -170,103 +139,34 @@ const jsonLd = {
 </script>
 
 <style>
-  .visits { padding-top: clamp(40px, 6vw, 80px); align-items: start; }
-  .visits-text { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
-  .visits-text h1 { font-size: clamp(40px, 5.4vw, 68px); }
-  .visits-text .lead { max-width: 46ch; }
-  .visit-info {
-    list-style: none;
-    margin: 0;
-    padding: 28px;
+  .head {
+    padding-top: var(--hero-top);
+    padding-bottom: 24px;
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    background: var(--sand);
-    border-radius: 48px 48px 48px 16px;
-    width: 100%;
+    align-items: flex-start;
+    gap: 14px;
   }
-  .visit-info li { display: flex; gap: 16px; align-items: flex-start; }
-  .visit-info div { display: flex; flex-direction: column; gap: 4px; }
-  .visit-info h2 { font-size: 21px; }
-  .visit-info p { font-size: 16px; color: var(--ink-soft); }
-  .visit-icon {
-    flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--cream);
-    display: grid;
-    place-items: center;
-  }
-  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pill {
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--sage-pale);
-    color: var(--ink);
-    font: 600 15px/1 var(--font-body);
-    padding: 12px 18px;
-    border-radius: 999px;
-    transition: background-color var(--ease);
-  }
-  .pill:hover { background: var(--sage-light); color: var(--ink); }
-
-  .visual { display: flex; flex-direction: column; gap: 20px; }
-  .visual .figure :global(img) { aspect-ratio: 4/3; border-radius: 180px 180px 48px 48px; }
-  .badge {
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--cream);
-    color: var(--ink);
-    font: 600 14px/1 var(--font-body);
-    padding: 10px 16px;
-    border-radius: 999px;
-  }
-  .badge--map {
-    left: 50%;
-    bottom: 16px;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    box-shadow: 0 4px 16px rgba(31, 58, 49, 0.18);
-  }
-  .map {
-    position: relative;
-    border-radius: 48px 48px 120px 48px;
-    overflow: hidden;
-    aspect-ratio: 16/9;
-    min-height: 220px;
-    background: var(--sage-pale);
-  }
-  .map iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    filter: saturate(0.75) sepia(0.12);
-  }
+  .head h1 { font-size: clamp(40px, 5.4vw, 68px); }
+  .head .lead { max-width: 56ch; }
 
   .orders {
-    padding-top: clamp(56px, 8vw, 96px);
+    padding-bottom: var(--section-y-tight);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-    gap: 24px;
+    gap: 20px;
     align-items: stretch;
   }
   .order-form {
     background: var(--sage);
     color: var(--cream);
-    border-radius: 56px 140px 56px 56px;
-    padding: clamp(28px, 4vw, 48px);
+    border-radius: 32px 56px 32px 32px;
+    padding: clamp(24px, 3.5vw, 40px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
-  .order-form h2 { font-size: clamp(30px, 3.4vw, 42px); color: var(--cream); margin-bottom: 6px; }
+  .order-form h2 { font-size: clamp(28px, 3vw, 36px); color: var(--cream); margin-bottom: 4px; }
   label { display: flex; flex-direction: column; gap: 6px; font: 600 14px/1.2 var(--font-body); }
   input,
   textarea {
@@ -286,23 +186,29 @@ const jsonLd = {
   .order-form button:hover { background: var(--orange-soft); }
   .form-note { font-size: 14px; }
 
-  .cards { display: flex; flex-direction: column; gap: 24px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+  }
   .card {
-    flex: 1;
+    min-width: 0;
     text-decoration: none;
-    padding: 36px;
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    min-height: 200px;
+    gap: 10px;
+    border-radius: var(--radius-card);
     transition: background-color var(--ease);
   }
-  .card--wa { background: var(--ink); color: var(--cream); border-radius: 64px 40px 64px 40px; }
+  .card--wa { background: var(--ink); color: var(--cream); border-bottom-left-radius: 10px; }
   .card--wa:hover { background: var(--ink-hover); color: var(--cream); }
-  .card--ig { background: var(--orange); color: var(--ink); border-radius: 40px 64px 40px 64px; }
+  .card--ig { background: var(--orange); color: var(--ink); border-bottom-right-radius: 10px; }
   .card--ig:hover { background: var(--orange-hover); color: var(--ink); }
-  .card--fb { background: var(--sage-light); color: var(--ink); border-radius: 64px 40px 40px 64px; }
+  .card--fb { background: var(--sage-light); color: var(--ink); border-top-left-radius: 10px; }
   .card--fb:hover { background: var(--sage-pale); color: var(--ink); }
+  .card--mail { background: var(--sand); color: var(--ink); border-top-right-radius: 10px; }
+  .card--mail:hover { background: var(--sand-hover); color: var(--ink); }
   .card-label {
     display: flex;
     align-items: center;
@@ -311,10 +217,29 @@ const jsonLd = {
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
-  .card-title { font: 400 30px/1.15 var(--font-display); margin-top: auto; }
-  .card-text { font-size: 16px; }
+  .card-title { font: 400 26px/1.15 var(--font-display); margin-top: auto; overflow-wrap: anywhere; }
+  .card-title--sm { font-size: 19px; }
+  .card-text { font-size: 15px; }
 
-  .faq { padding-top: clamp(56px, 8vw, 96px); align-items: start; }
+  .visit-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    padding: 14px 24px 14px 14px;
+    background: var(--sage-pale);
+    border-radius: var(--radius-organic);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--ease);
+  }
+  .visit-card:hover { background: var(--sage-light); color: var(--ink); }
+  .visit-card :global(.visit-photo) { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+  .visit-copy { flex: 1 1 320px; font-size: 16px; color: var(--ink-soft); }
+  .visit-copy strong { display: block; font: 400 21px/1.2 var(--font-display); color: var(--ink); }
+  .visit-cta { font-weight: 600; color: var(--sage-dark); }
+
+  .faq { padding-top: var(--section-y); align-items: start; }
   .faq-title { display: flex; align-items: center; gap: 16px; }
   .faq-title :global(svg) { flex: none; }
 </style>

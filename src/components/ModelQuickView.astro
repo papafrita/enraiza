@@ -5,9 +5,8 @@ import { reservation } from '../lib/picker';
 
 interface Props {
   modelo: Modelo;
-  offset?: string;
 }
-const { modelo, offset = '0px' } = Astro.props;
+const { modelo } = Astro.props;
 const m = modelo.data;
 const dialogId = `modelo-${modelo.id}`;
 const titleId = `${dialogId}-titulo`;
@@ -16,8 +15,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
 
 <button
   type="button"
-  class="model-card offset"
-  style={`--offset:${offset}`}
+  class="model-card"
   data-open-dialog={dialogId}
   aria-haspopup="dialog"
 >

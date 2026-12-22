@@ -4,152 +4,218 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { url } from '../lib/url';
 import { site, waLink } from '../site.config';
-import casona from '../assets/donde/casona.png';
+import rio from '../assets/donde/rio.jpg';
+import calle from '../assets/donde/calle.jpg';
+import pasaje from '../assets/donde/pasaje.jpg';
+import sala from '../assets/donde/sala.jpg';
 
 const direccion = site.address;
 const mapsQuery = encodeURIComponent(`${direccion}, Chile`);
 const mapsLink = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
 const mapSrc = `https://maps.google.com/maps?q=${mapsQuery}&output=embed`;
+const waVisita = waLink('Hola Enraíza, quiero visitarlos en La Factoría. ¿Qué día puedo ir?');
+
+// PENDIENTE: confirmar horarios con el cliente (vienen del borrador de Contacto).
+const visitInfo = [
+  { icon: 'map-pin', title: 'Vitrina colaborativa La Factoría', text: `${direccion}, Región de Los Ríos. Una casona junto al río.` },
+  { icon: 'clock', title: 'Horarios de prueba (previa cita)', text: 'Martes a viernes: 10:00 a 13:00 / 15:30 a 19:00 hrs. Sábados en la mañana.' },
+  { icon: 'footprints', title: 'Experiencia presencial', text: 'Ven a ver los modelos, tocar el cuero, medir tus pies y probar tu talla.' },
+] as const;
+
+const directions = [
+  { image: calle, alt: 'Fachada de la casona en calle Yungay', text: `Entra por la casona en ${direccion}.` },
+  { image: pasaje, alt: 'Pasaje con enredaderas que lleva hacia el río', text: 'Avanza por el pasaje hasta la sala junto al río.' },
+  { image: sala, alt: 'Sala de madera donde están los pares de Enraíza', text: 'Escríbenos antes si quieres probar un modelo específico.' },
+];
 ---
 
 <Base
   title="Dónde nos encuentras"
-  description="Encuentra los pares de Enraíza en un espacio comunitario de artistas junto al río en Valdivia. Ven a verlos, tocarlos y probártelos."
-  ogImage={casona}
+  description={`Visita Enraíza en la vitrina colaborativa La Factoría, ${direccion}: ve los modelos, mide tus pies y prueba tu talla. Coordina tu visita por WhatsApp.`}
+  ogImage={rio}
 >
-  <section class="container hero">
-    <span class="kicker">Espacio comunitario de artistas</span>
-    <h1>Dónde nos encuentras</h1>
-    <p class="lead">
-      Nuestros pares viven en una casona junto al río en Valdivia, en un espacio compartido con artistas y
-      artesanos locales. Ven a verlos, tocar el cuero y probarte tu talla.
-    </p>
-    <div class="btn-row">
-      <a href={mapsLink} target="_blank" rel="noopener" class="btn btn--orange">Cómo llegar</a>
-      <a
-        href={waLink('Hola Enraíza, quiero visitarlos en el espacio de artistas. ¿Qué días puedo ir?')}
-        target="_blank"
-        rel="noopener"
-        class="btn btn--outline"
-      >
-        Avísanos que vienes
-      </a>
-    </div>
-  </section>
-
-  <section class="container tour">
-    <div class="split media" style="--gap:clamp(24px,4vw,48px);--min:300px">
-      <div class="figure building">
-        <div class="deco" aria-hidden="true" style="left:-8%;top:-5%;width:40%;background:var(--sage-light)"></div>
-        <Picture
-          src={casona}
-          alt="Fachada de la casona de La Factoría, vitrina colaborativa en Valdivia"
-          widths={[380, 768, 1200]}
-          sizes="(min-width: 940px) 60vw, 100vw"
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-        />
-      </div>
-      <div class="tour-video">
-        <div class="tour-text">
-          <span class="kicker">Recorrido en video</span>
-          <h2 class="tour-title">Mira el recorrido</h2>
-          <p class="lead">
-            De la calle a la terraza junto al río en 30 segundos: así se llega a nuestro rincón dentro del espacio.
-          </p>
-        </div>
-        <div class="figure video-wrap">
-        <div class="deco" aria-hidden="true" style="right:-8%;top:-5%;width:40%;background:var(--orange)"></div>
-        <video
-          src={url('/media/espacio-recorrido.mp4')}
-          poster={url('/media/espacio-recorrido-poster.jpg')}
-          controls
-          playsinline
-          preload="none"
-          aria-label="Recorrido en video por el espacio de artistas, desde la calle hasta la terraza junto al río"
-        ></video>
-        </div>
+  <section class="container visit">
+    <div class="visit-text">
+      <span class="kicker">Vitrina colaborativa · Valdivia</span>
+      <h1 class="h1">Dónde nos encuentras</h1>
+      <p class="lead">
+        Nuestros pares viven en una casona junto al río, en un espacio compartido con artistas y artesanos locales.
+        Ven a conocerlos en persona.
+      </p>
+      <ul class="visit-info">
+        {
+          visitInfo.map((v) => (
+            <li>
+              <span class="visit-icon">
+                <Icon name={v.icon} size={22} color="var(--sage-dark)" />
+              </span>
+              <span>
+                <strong>{v.title}</strong>
+                {v.text}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="btn-row">
+        <a href={mapsLink} target="_blank" rel="noopener" class="btn btn--orange btn--sm">Cómo llegar en Google Maps</a>
+        <a href={waVisita} target="_blank" rel="noopener" class="btn btn--outline btn--sm">Coordinar visita por WhatsApp</a>
       </div>
     </div>
+
+    <figure class="tour">
+      <figcaption>
+        <span class="tour-label">Recorrido · 30 s</span>
+        <span class="tour-title">De la calle a la terraza junto al río</span>
+      </figcaption>
+      <video
+        src={url('/media/espacio-recorrido.mp4')}
+        poster={url('/media/espacio-recorrido-poster.jpg')}
+        controls
+        playsinline
+        preload="none"
+        aria-label="Recorrido en video por el espacio, desde la calle hasta la terraza junto al río"
+      ></video>
+    </figure>
   </section>
 
-  <section class="container map-section">
-    <div class="map">
-      <iframe title={`Mapa: ${direccion}, Valdivia`} src={mapSrc} loading="lazy"></iframe>
-      <span class="badge"><Icon name="map-pin" size={16} color="var(--orange-ink)" />{direccion}</span>
+  <section class="container">
+    <div class="map-band">
+      <div class="map">
+        <iframe title={`Mapa: ${direccion}`} src={mapSrc} loading="lazy"></iframe>
+      </div>
+      <div class="directions">
+        <h2>Cómo ubicarnos</h2>
+        <ol>
+          {
+            directions.map((d) => (
+              <li>
+                <Picture
+                  src={d.image}
+                  alt={d.alt}
+                  widths={[112, 168]}
+                  sizes="56px"
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  class="direction-photo"
+                />
+                <span>{d.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <a href={mapsLink} target="_blank" rel="noopener" class="maps-link">
+          <Icon name="map-pin" size={18} color="currentColor" />Abrir en Google Maps
+        </a>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero {
-    padding-top: clamp(32px, 5vw, 64px);
-    padding-bottom: clamp(24px, 3vw, 40px);
+  .visit {
+    padding-top: var(--hero-top);
+    padding-bottom: var(--section-y);
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 340px);
+    gap: clamp(28px, 4.5vw, 64px);
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .visit { grid-template-columns: 1fr; }
+  }
+
+  .visit-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .visit-text .lead { max-width: 52ch; }
+
+  .visit-info {
+    list-style: none;
+    margin: 0;
+    padding: 20px 22px;
+    width: 100%;
+    max-width: 600px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    align-items: flex-start;
+    gap: 16px;
+    background: var(--sand);
+    border-radius: var(--radius-organic);
   }
-  .hero h1 { font-size: clamp(44px, 6vw, 80px); }
-  .hero .lead { max-width: 60ch; }
-
-  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .visit-info li { display: flex; gap: 14px; align-items: flex-start; font-size: 15.5px; line-height: 1.45; color: var(--ink-soft); }
+  .visit-info strong { display: block; font: 400 19px/1.2 var(--font-display); color: var(--ink); margin-bottom: 2px; }
+  .visit-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: grid;
+    place-items: center;
+  }
 
   .tour {
-    padding-bottom: clamp(48px, 6vw, 80px);
+    margin: 0;
+    justify-self: center;
+    width: min(100%, 340px);
+    padding: 14px 14px 16px;
+    background: var(--sage-pale);
+    border-radius: var(--radius-card);
     display: flex;
     flex-direction: column;
-    gap: clamp(24px, 4vw, 48px);
+    gap: 12px;
   }
-  .media { align-items: center; }
-  .tour-video { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
-  .tour-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    margin: 0;
+  .tour figcaption { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px 0; }
+  .tour-label {
+    font: 600 12px/1.2 var(--font-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage-dark);
   }
-  .building :global(img) {
+  .tour-title { font: 400 19px/1.2 var(--font-display); }
+  .tour video {
+    display: block;
     width: 100%;
-    height: clamp(280px, 40vw, 420px);
+    max-width: 310px;
+    margin-inline: auto;
+    aspect-ratio: 9 / 16;
+    max-height: 72vh;
     object-fit: cover;
-    border-radius: 40px 40px 40px 12px;
+    background: var(--sand);
+    border-radius: 18px;
   }
 
-  .map { position: relative; }
+  .map-band {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(16px, 3vw, 32px);
+    padding: clamp(14px, 2vw, 20px);
+    background: var(--sage-pale);
+    border-radius: var(--radius-card);
+    align-items: stretch;
+  }
+  @media (max-width: 820px) {
+    .map-band { grid-template-columns: 1fr; }
+  }
+  .map { min-height: 300px; border-radius: 24px; overflow: hidden; background: var(--sand); }
   .map iframe {
     display: block;
     width: 100%;
-    height: clamp(280px, 40vw, 420px);
+    height: 100%;
+    min-height: 300px;
     border: 0;
-    border-radius: 40px 40px 12px 40px;
-  }
-  .badge {
-    position: absolute;
-    left: 20px;
-    bottom: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--cream);
-    border-radius: 999px;
-    padding: 10px 16px;
-    font: 600 14px/1 var(--font-body);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    filter: saturate(0.8) sepia(0.08);
   }
 
-  .tour-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
-  .tour-text .lead { max-width: 36ch; }
-  .video-wrap { justify-self: center; width: min(100%, 340px); }
-  .video-wrap video {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 9 / 16;
+  .directions { display: flex; flex-direction: column; gap: 16px; padding: clamp(4px, 1.5vw, 16px); justify-content: center; }
+  .directions h2 { font-size: clamp(28px, 3vw, 36px); }
+  .directions ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .directions li { display: flex; gap: 14px; align-items: center; font-size: 16px; line-height: 1.4; }
+  .directions :global(.direction-photo) {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
     object-fit: cover;
-    background: var(--sand);
-    border-radius: 40px 40px 40px 12px;
+    border: 3px solid var(--cream);
   }
+  .maps-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; width: fit-content; }
 </style>

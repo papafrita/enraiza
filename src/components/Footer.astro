@@ -30,7 +30,7 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
       <a href={igLink} target="_blank" rel="noopener" class="handle">{igHandle}</a>
       <a href={fbLink} target="_blank" rel="noopener" class="fb">Facebook</a>
       <a href={mailLink} class="email">{site.email}</a>
-      <span>{site.address} · Chile</span>
+      <span class="address">{site.address} · Chile</span>
     </div>
   </div>
   <div class="container legal">© {new Date().getFullYear()} Enraíza · Calzado respetuoso hecho a mano</div>
@@ -39,11 +39,11 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
 <style>
   footer { background: var(--ink); color: var(--cream); }
   .cols {
-    padding-top: clamp(24px, 4vw, 48px);
-    padding-bottom: 24px;
+    padding-top: clamp(16px, 3vw, 36px);
+    padding-bottom: 16px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 40px;
+    gap: 32px;
   }
   .talk { display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center; }
   h2 { font-size: clamp(32px, 3.6vw, 48px); color: var(--cream); }
@@ -78,7 +78,7 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
   .handle { color: var(--cream); font: 400 24px/1.2 var(--font-display); }
   .fb { color: var(--sage-light); font: 400 20px/1.2 var(--font-display); }
   .email { color: var(--sage-pale); margin-top: 10px; }
-  .legal { padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--sage-light); text-align: center; }
+  .legal { padding-top: 16px; padding-bottom: 24px; font-size: 14px; color: var(--sage-light); text-align: center; }
   @media (max-width: 640px) {
     .cols {
       grid-template-columns: 1fr;
@@ -91,10 +91,10 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
     .talk p { display: none; }
     .socials { gap: 10px; }
     .round { width: 44px; height: 44px; }
-    .follow { display: none; }
-    .handle { font-size: 20px; }
-    .fb { font-size: 18px; }
-    .email { margin-top: 6px; }
+    /* Íconos arriba ya enlazan a redes: en móvil solo quedan correo y dirección. */
+    .follow { align-items: center; text-align: center; gap: 4px; font-size: 15px; }
+    .label, .handle, .fb { display: none; }
+    .email { margin-top: 0; overflow-wrap: anywhere; }
     .legal { padding-top: 12px; padding-bottom: 24px; font-size: 13px; }
   }
 </style>

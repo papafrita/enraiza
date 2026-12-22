@@ -1,33 +1,22 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Wave from '../../components/Wave.astro';
 import Icon from '../../components/Icon.astro';
 import BuildDiagram from '../../components/BuildDiagram.astro';
 import { getModelos, categories, builds, sizes, modeloHref } from '../../lib/modelos';
+import { url } from '../../lib/url';
 import { waLink } from '../../site.config';
-import medirPie from '../../assets/medir-pie.png';
 import manio from '../../assets/modelos/manio.png';
-import greenShoes from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.01 PM.jpeg';
-import pinkShoes from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.18 PM.jpeg';
-import blackBoots from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM (3).jpeg';
-import materialsAndTools from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.17 PM.jpeg';
-import measuredCut from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM (2).jpeg';
-import handAssembly from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
-import handFinish from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.18 PM (1).jpeg';
-import finishedBoots from '../../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM (3).jpeg';
 
 const modelos = await getModelos();
 const filters = Object.entries(categories).filter(([key]) => modelos.some((m) => m.data.category === key));
 const countLabel = (n: number) => `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
 
-const steps = [
-  { title: 'Selección de materiales', text: 'Elegimos cueros naturales de buena calidad con cuidado.', image: materialsAndTools, alt: 'Zapato de cuero junto a herramientas y materiales del taller' },
-  { title: 'Corte a medida', text: 'Preparamos cada pieza pensando en la forma única de tus pies.', image: measuredCut, alt: 'Artesana trabajando cuidadosamente una pieza de calzado' },
-  { title: 'Ensamblado artesanal', text: 'Unimos las piezas a mano con dedicación y precisión.', image: handAssembly, alt: 'Artesana dando forma a un zapato en su mesa de trabajo' },
-  { title: 'Terminaciones y detalles', text: 'Revisamos cada detalle para que tu par sea único y duradero.', image: handFinish, alt: 'Manos ajustando los detalles de un par de zapatos' },
-  { title: 'Listo para acompañarte', text: 'Tu par queda listo para acompañarte en cada paso.', image: finishedBoots, alt: 'Botines terminados fotografiados entre hojas de otoño' },
-];
+const production = [
+  { icon: 'footprints', title: 'Hecho a mano, a pedido', text: 'Cada par se confecciona para tus pies.' },
+  { icon: 'clock', title: 'Aprox. 15 días hábiles', text: 'Te avisamos cuando tu par esté listo.' },
+  { icon: 'map-pin', title: 'Envío o retiro en Valdivia', text: 'Lo coordinamos al confirmar tu pedido.' },
+] as const;
 
 const measure = [
   'Pon una hoja en el suelo junto a una pared y apoya el talón contra ella, de pie y con tu peso.',
@@ -109,122 +98,35 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
       }
     </div>
     <p class="builds-help">
-      ¿No sabes cuál elegir?
+      ¿No sabes cuál elegir?{' '}
       <a href={waLink('Hola Enraíza, ¿me ayudan a elegir entre confección ergonómica y barefoot?')} target="_blank" rel="noopener">Escríbenos y te orientamos</a>.
     </p>
   </section>
 
-  <section class="container more-pairs">
-    <div class="more-pairs-head">
-      <span class="kicker">Pares hechos en el taller</span>
-      <h2 class="h2">Colores y detalles para cada camino.</h2>
-      <p class="lead">Cada par se trabaja a mano: el cuero y sus terminaciones le dan un carácter propio.</p>
-    </div>
-    <div class="more-pairs-grid">
-      <figure>
-        <Picture src={greenShoes} alt="Zapatos verde oliva con cordones claros y suela blanca" widths={[380, 600]} sizes="(min-width: 1000px) 33vw, (min-width: 620px) 50vw, 100vw" formats={['avif', 'webp']} fallbackFormat="jpg" />
-        <figcaption>Verde oliva y cordones claros</figcaption>
-      </figure>
-      <figure>
-        <Picture src={pinkShoes} alt="Zapatos rosados de cuero con cordones" widths={[380, 600]} sizes="(min-width: 1000px) 33vw, (min-width: 620px) 50vw, 100vw" formats={['avif', 'webp']} fallbackFormat="jpg" />
-        <figcaption>Color suave, hecho a mano</figcaption>
-      </figure>
-      <figure>
-        <Picture src={blackBoots} alt="Botines negros de cuero y gamuza entre hojas de otoño" widths={[380, 600]} sizes="(min-width: 1000px) 33vw, (min-width: 620px) 50vw, 100vw" formats={['avif', 'webp']} fallbackFormat="jpg" />
-        <figcaption>Botines listos para el sur</figcaption>
-      </figure>
-    </div>
+  <section class="container production" aria-label="Producción artesanal">
+    <ul class="production-list">
+      {
+        production.map((p) => (
+          <li>
+            <span class="production-icon">
+              <Icon name={p.icon} size={22} color="var(--sage-dark)" />
+            </span>
+            <span>
+              <strong>{p.title}</strong>
+              {p.text}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={url('/nosotros/#proceso')} class="production-link">Así creamos tu par →</a>
   </section>
 
-  <Wave variant="pale" />
-  <section class="band--pale">
-    <div class="container process">
-      <div class="process-head">
-        <span class="kicker">Hecho especialmente para ti</span>
-        <h2 class="h2">Así creamos tu par, paso a paso</h2>
-      </div>
-      <ol>
-        {
-          steps.map((s, i) => (
-            <li>
-              <div class="step-visual">
-                <Picture
-                  src={s.image}
-                  alt={s.alt}
-                  widths={[140, 220]}
-                  sizes="(min-width: 1000px) 120px, (min-width: 640px) 100px, 112px"
-                  formats={['avif', 'webp']}
-                  fallbackFormat="jpg"
-                  class="step-photo"
-                />
-              <span class:list={['step-n', { 'step-n--sage': i % 2 }]}>
-                {i + 1}
-              </span>
-              </div>
-              <span class="step-title">{s.title}</span>
-              <span class="step-text">{s.text}</span>
-            </li>
-          ))
-        }
-      </ol>
-      <aside class="production-note" aria-label="Tiempo de producción aproximado">
-        <div class="production-clock" aria-hidden="true">
-          <span class="clock-face"><span class="clock-hand clock-hand--hour"></span><span class="clock-hand clock-hand--minute"></span></span>
-        </div>
-        <div class="production-copy">
-          <p>Nuestro tiempo de producción es de</p>
-          <h3>aprox. 15 días hábiles.</h3>
-          <p>Te contactaremos cuando tu pedido esté listo para coordinar el envío.</p>
-        </div>
-        <div class="production-thanks">
-          <span aria-hidden="true">♡</span>
-          <p>Gracias por tu paciencia y por valorar el trabajo hecho a mano.</p>
-        </div>
-      </aside>
-    </div>
-  </section>
-  <Wave variant="pale" position="bottom" />
-
-  <section id="guia-tallas" class="container split guide">
+  <section id="guia-tallas" class="container guide">
     <div class="guide-text">
-      <span class="kicker"><Icon name="footprints" size={16} color="var(--sage-dark)" />Fisiología natural del pie</span>
-      <h2>Aprende a medir tu pie y encuentra tu <span class="accent">talla anatómica</span> perfecta.</h2>
-      <p class="lead">
-        El calzado convencional oprime los dedos forzando una forma en punta. En Enraíza trabajamos sobre hormas
-        barefoot: puntera ancha que respeta la expansión natural de tus dedos y <em>drop cero</em> real.
-      </p>
-      <div class="callout">
-        <span class="callout-icon"><Icon name="ruler" size={26} color="var(--orange-ink)" /></span>
-        <div>
-          <h3>¿Por qué tu talla comercial no coincide?</h3>
-          <p>
-            Las marcas industriales miden el zapato por fuera o restringen el empeine. Nosotros medimos la huella viva
-            bajo carga y añadimos <strong>8 a 12 mm de holgura funcional</strong> para permitir la marcha natural sin compresión.
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="figure guide-figure">
-      <div class="deco" aria-hidden="true" style="right:-7%;bottom:-7%;width:48%;background:var(--orange)"></div>
-      <Picture
-        src={medirPie}
-        alt="Artesano marcando el contorno de una plantilla sobre cuero"
-        widths={[414]}
-        sizes="(min-width: 540px) 500px, 100vw"
-        formats={['avif', 'webp']}
-        fallbackFormat="jpg"
-      />
-      <div class="tag">
-        <span>Taller Enraíza</span>
-        <span>Horma 100% viva</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="container split size-table" style="--min:380px; --gap:clamp(32px,5vw,72px)">
-    <div class="measure">
-      <h2>Mídelo en casa</h2>
-      <ol>
+      <span class="kicker"><Icon name="ruler" size={16} color="var(--sage-dark)" />Guía de tallas</span>
+      <h2 class="h2">Mídelo en casa y encuentra tu <span class="accent">talla</span></h2>
+      <ol class="measure">
         {
           measure.map((text, i) => (
             <li>
@@ -234,7 +136,18 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
           ))
         }
       </ol>
-      <p>¿Estás entre dos medidas? Escríbenos: como hacemos cada par a medida, lo ajustamos a tu pie.</p>
+      <div class="callout">
+        <h3>¿Por qué tu talla comercial no coincide?</h3>
+        <p>
+          Medimos la huella real, de pie y con tu peso, y añadimos <strong>8 a 12 mm de holgura funcional</strong>{' '}
+          para que los dedos se muevan sin compresión. Por eso tu talla puede variar respecto de la industrial.
+        </p>
+      </div>
+      <p class="guide-help">
+        ¿Estás entre dos medidas?{' '}
+        <a href={waLink('Hola Enraíza, ¿me ayudan a elegir mi talla?')} target="_blank" rel="noopener">Escríbenos por WhatsApp</a>:
+        como hacemos cada par a medida, lo ajustamos a tu pie.
+      </p>
     </div>
     <div class="table-box">
       {
@@ -286,15 +199,15 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
 
 <style>
   .intro {
-    padding-top: clamp(40px, 6vw, 80px);
-    padding-bottom: 24px;
+    padding-top: var(--hero-top);
+    padding-bottom: 12px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
   }
   .intro p { max-width: 56ch; }
 
-  .catalog { padding-top: 24px; padding-bottom: clamp(48px, 6vw, 80px); }
+  .catalog { padding-top: 16px; padding-bottom: var(--section-y); }
   .catalog-bar {
     display: flex;
     flex-wrap: wrap;
@@ -342,8 +255,8 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     .product-kind { font-size: 13px; line-height: 1.35; }
   }
 
-  .builds { padding-bottom: clamp(56px, 7vw, 96px); display: flex; flex-direction: column; gap: 32px; }
-  .builds-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .builds { padding-bottom: var(--section-y); display: flex; flex-direction: column; gap: 24px; }
+  .builds-head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
   .builds-head h2 { max-width: 20ch; }
   .builds-head p { max-width: 52ch; }
   .builds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
@@ -352,8 +265,8 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     flex-direction: column;
     gap: 24px;
     background: var(--sand);
-    border-radius: 12px;
-    padding: clamp(24px, 3vw, 36px);
+    border-radius: var(--radius-card);
+    padding: clamp(20px, 3vw, 32px);
   }
   .build :global(.build-diagram) { max-width: 360px; margin-inline: auto; }
   .build-text { display: flex; flex-direction: column; gap: 8px; }
@@ -363,179 +276,81 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
   .builds-help { font-size: 16px; color: var(--ink-soft); }
   .builds-help a { font-weight: 600; }
 
-  .more-pairs { padding-bottom: clamp(24px, 3vw, 40px); }
-  .more-pairs-head { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 32px; }
-  .more-pairs-head h2 { max-width: 18ch; }
-  .more-pairs-head p { max-width: 50ch; }
-  .more-pairs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px; align-items: start; }
-  .more-pairs-grid figure { margin: 0; }
-  .more-pairs-grid figure :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-photo); }
-  .more-pairs-grid figcaption { padding-top: 12px; font: 400 19px/1.2 var(--font-display); }
-
-  .process {
-    padding-top: clamp(24px, 3vw, 40px);
-    padding-bottom: clamp(32px, 4vw, 52px);
+  .production {
+    padding-bottom: var(--section-y);
     display: flex;
-    flex-direction: column;
-    gap: 28px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
   }
-  .process-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; max-width: 760px; margin-inline: auto; }
-  .process-head h2 { max-width: 20ch; }
-  .process ol {
+  .production-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 16px 20px;
+    flex: 1 1 640px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 24px 18px;
-    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px 24px;
+    background: var(--sage-pale);
+    border-radius: var(--radius-organic);
   }
-  .process li { position: relative; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
-  .process li:not(:last-child)::after {
-    content: '→';
-    position: absolute;
-    top: 44px;
-    right: -15px;
-    color: var(--sage-dark);
-    font: 600 20px/1 var(--font-body);
-  }
-  .step-visual { position: relative; flex: none; width: 120px; height: 120px; max-width: 100%; margin-bottom: 4px; }
-  .step-visual :global(.step-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-  .step-n {
-    position: absolute;
-    right: -4px;
-    bottom: -4px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font: 700 14px/1 var(--font-body);
-    color: var(--cream);
-    background: var(--orange);
-    border: 3px solid var(--sage-pale);
-  }
-  .step-n--sage { background: var(--sage-dark); }
-  .step-title { font: 400 20px/1.15 var(--font-display); max-width: 16ch; }
-  .step-text { font-size: 14px; color: var(--ink-soft); max-width: 24ch; }
-  .production-note {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr) minmax(180px, 240px);
-    gap: 24px;
-    align-items: center;
-    padding: 20px 24px;
-    background: var(--cream);
-    border-radius: 48px 48px 48px 14px;
-  }
-  .production-clock {
-    min-height: 124px;
-    border-radius: 28px 12px 28px 28px;
-    background: var(--sage-dark);
-    color: var(--cream);
-    display: grid;
-    place-items: center;
-  }
-  .clock-face { position: relative; width: 68px; aspect-ratio: 1; border: 2px solid var(--cream); border-radius: 50%; }
-  .clock-face::after { content: ''; position: absolute; inset: 5px; border: 1px dotted rgba(255, 247, 228, .7); border-radius: 50%; }
-  .clock-hand { position: absolute; z-index: 1; left: 50%; bottom: 50%; width: 2px; background: var(--cream); border-radius: 2px; transform-origin: bottom; }
-  .clock-hand--hour { height: 19px; transform: translateX(-50%) rotate(-42deg); }
-  .clock-hand--minute { height: 25px; transform: translateX(-50%) rotate(18deg); }
-  .production-copy { display: flex; flex-direction: column; gap: 10px; }
-  .production-copy h3 { font: 400 clamp(27px, 3vw, 38px)/1 var(--font-display); color: var(--ink); }
-  .production-copy p { max-width: 46ch; color: var(--ink-soft); font-size: 15px; }
-  .production-thanks { background: var(--sand); border-radius: 24px 12px 24px 24px; padding: 16px; text-align: center; color: var(--ink-soft); }
-  .production-thanks span { display: block; color: var(--sage-dark); font: 400 26px/1 var(--font-body); margin-bottom: 8px; }
-  .production-thanks p { font: italic 14px/1.4 var(--font-body); }
-
-  @media (max-width: 1000px) {
-    .process ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .process li::after { display: none; }
-    .production-note { grid-template-columns: 110px minmax(0, 1fr); }
-    .production-clock { min-height: 108px; }
-    .production-thanks { grid-column: 1 / -1; }
-  }
-  @media (max-width: 640px) {
-    .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 18px; }
-    .step-visual { width: 108px; height: 108px; }
-    .step-title { font-size: 20px; }
-    .production-note { grid-template-columns: 1fr; }
-    .production-clock { min-height: 96px; }
-    .production-thanks { grid-column: auto; }
-  }
-  @media (max-width: 420px) {
-    .process ol { grid-template-columns: 1fr; }
-  }
-
-  .guide { padding-top: clamp(40px, 5vw, 64px); }
-  .guide-text { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
-  .guide-text h2 { font-size: clamp(36px, 4.6vw, 60px); }
-  .guide-text .lead { max-width: 44ch; }
-  .callout {
-    background: var(--sand);
-    border-radius: 48px 48px 48px 16px;
-    padding: 28px 32px;
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    max-width: 560px;
-  }
-  .callout-icon {
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--cream);
-    display: grid;
-    place-items: center;
-  }
-  .callout div { display: flex; flex-direction: column; gap: 8px; }
-  .callout h3 { font-size: 22px; }
-  .callout p { font-size: 16px; color: var(--ink-soft); }
-  .callout strong { color: var(--orange-ink); }
-  .guide-figure { justify-self: center; width: min(100%, 500px); }
-  .guide-figure :global(img) { aspect-ratio: 4/5; border-radius: 44% 56% 40px 40px / 34% 34% 40px 40px; }
-  .tag {
-    position: absolute;
-    left: 6%;
-    bottom: 6%;
-    background: var(--cream);
-    border-radius: 999px;
-    padding: 12px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .tag span:first-child {
-    font: 600 12px/1 var(--font-body);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--sage-dark);
-  }
-  .tag span:last-child { font: 400 18px/1.2 var(--font-display); }
-
-  .size-table { padding-top: clamp(40px, 5vw, 64px); align-items: start; }
-  .measure { display: flex; flex-direction: column; gap: 28px; }
-  .measure h2 { font-size: clamp(32px, 3.8vw, 48px); }
-  .measure ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-  .measure li { display: flex; gap: 16px; align-items: flex-start; }
-  .measure li span:last-child { padding-top: 9px; max-width: 40ch; }
-  .measure-n {
+  .production-list li { display: flex; gap: 12px; align-items: center; font-size: 14.5px; line-height: 1.35; color: var(--ink-soft); }
+  .production-list strong { display: block; font: 400 18px/1.2 var(--font-display); color: var(--ink); }
+  .production-icon {
     flex: none;
     width: 44px;
     height: 44px;
     border-radius: 50%;
+    background: var(--cream);
+    display: grid;
+    place-items: center;
+  }
+  .production-link { font-weight: 600; white-space: nowrap; }
+
+  .guide {
+    padding-bottom: var(--section-y);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    gap: clamp(28px, 4.5vw, 56px);
+    align-items: start;
+  }
+  .guide-text { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .guide-text h2 { max-width: 16ch; }
+  .measure { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .measure li { display: flex; gap: 14px; align-items: flex-start; }
+  .measure li span:last-child { padding-top: 8px; max-width: 44ch; }
+  .measure-n {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
     background: var(--sage-light);
     display: grid;
     place-items: center;
-    font: 400 20px/1 var(--font-display);
+    font: 400 19px/1 var(--font-display);
   }
-  .measure > p { font-size: 16px; max-width: 42ch; color: var(--ink-soft); }
+  .callout {
+    background: var(--sand);
+    border-radius: var(--radius-organic);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 560px;
+  }
+  .callout h3 { font-size: 20px; }
+  .callout p { font-size: 15.5px; color: var(--ink-soft); }
+  .callout strong { color: var(--orange-ink); }
+  .guide-help { font-size: 16px; color: var(--ink-soft); max-width: 52ch; }
+  .guide-help a { font-weight: 600; }
+
   .table-box {
     background: var(--sage);
-    border-radius: 64px 40px 72px 40px;
-    padding: clamp(24px, 3vw, 36px);
+    border-radius: var(--radius-card);
+    padding: clamp(18px, 2.5vw, 28px);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
   }
   table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 17px; }
@@ -547,7 +362,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     color: var(--cream);
     padding: 6px 16px;
   }
-  td { background: var(--cream); padding: 10px 16px; }
+  td { background: var(--cream); padding: 9px 16px; }
   td:first-child { border-radius: 999px 0 0 999px; }
   td:last-child { border-radius: 0 999px 999px 0; font-weight: 700; }
 </style>

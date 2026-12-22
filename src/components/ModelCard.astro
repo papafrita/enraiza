@@ -5,13 +5,12 @@ import { modeloHref, type Modelo } from '../lib/modelos';
 interface Props {
   modelo: Modelo;
   ratio?: '1/1' | '4/3';
-  offset?: string;
 }
-const { modelo, ratio = '1/1', offset = '0px' } = Astro.props;
+const { modelo, ratio = '1/1' } = Astro.props;
 const m = modelo.data;
 ---
 
-<a href={modeloHref(modelo)} class="model-card offset" style={`--offset:${offset}`}>
+<a href={modeloHref(modelo)} class="model-card">
   <Picture
     src={m.image}
     alt={m.alt}

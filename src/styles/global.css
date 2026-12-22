@@ -21,6 +21,14 @@
   --shape-blob-b: 44% 56% 40% 60% / 58% 42% 58% 42%;
   /* Fotos de calzado: rectas; las formas orgánicas quedan para la decoración. */
   --radius-photo: 6px;
+  /* Radios orgánicos pero contenidos: no obligan a rellenar con padding extra. */
+  --radius-card: 28px;
+  --radius-organic: 32px 32px 32px 10px;
+
+  /* Ritmo vertical común a todas las páginas. */
+  --hero-top: clamp(24px, 3.5vw, 44px);
+  --section-y: clamp(32px, 4.5vw, 56px);
+  --section-y-tight: clamp(20px, 3vw, 36px);
 
   --maxw: 1240px;
   --gutter: clamp(20px, 4vw, 48px);
@@ -75,15 +83,8 @@ main { flex: 1; }
 .split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 420px)), 1fr));
-  gap: var(--gap, clamp(40px, 6vw, 80px));
+  gap: var(--gap, clamp(28px, 4.5vw, 56px));
   align-items: center;
-}
-
-/* Desfase vertical "no cuadrado"; se anula en móvil. */
-.offset { margin-top: var(--offset, 0); }
-.indent { margin-left: var(--indent, 0); }
-@media (max-width: 639px) {
-  .offset { margin-top: 0; }
 }
 
 /* Figura con forma + círculos decorativos detrás */

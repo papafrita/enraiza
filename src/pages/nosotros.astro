@@ -1,16 +1,29 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Wave from '../components/Wave.astro';
 import craftswoman from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM (2).jpeg';
 import redShoes from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.00 PM.jpeg';
 import greenBoots from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM (1).jpeg';
 import texturedShoes from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM.jpeg';
 import outdoorShoes from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM.jpeg';
+import materialsAndTools from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.17 PM.jpeg';
+import handAssembly from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
+import handFinish from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.18 PM (1).jpeg';
+import finishedBoots from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.19 PM (3).jpeg';
 
 const values = [
-  { title: 'A medida', text: 'Cada par parte de las medidas de tus pies, no de un molde genérico.', color: 'var(--orange)', bg: 'var(--sage-pale)', offset: '0px', radius: '56px 56px 56px 14px' },
-  { title: 'Hecho a mano', text: 'Confección artesanal en nuestro taller en Valdivia.', color: 'var(--sage)', bg: 'var(--sand)', offset: '40px', radius: '999px 999px 48px 48px' },
-  { title: 'Movimiento natural', text: 'Hormas anchas y suelas flexibles que dejan al pie hacer su trabajo.', color: 'var(--cream)', bg: 'var(--sage-light)', offset: '12px', radius: '56px 14px 56px 56px' },
+  { title: 'A medida', text: 'Cada par parte de las medidas de tus pies, no de un molde genérico.', color: 'var(--orange)', bg: 'var(--sage-pale)', radius: '28px 28px 28px 10px' },
+  { title: 'Hecho a mano', text: 'Confección artesanal en nuestro taller en Valdivia.', color: 'var(--sage)', bg: 'var(--sand)', radius: '28px 28px 10px 28px' },
+  { title: 'Movimiento natural', text: 'Hormas anchas y suelas flexibles que dejan al pie hacer su trabajo.', color: 'var(--cream)', bg: 'var(--sage-light)', radius: '10px 28px 28px 28px' },
+];
+
+const steps = [
+  { title: 'Selección de materiales', text: 'Elegimos cueros naturales de buena calidad con cuidado.', image: materialsAndTools, alt: 'Zapato de cuero junto a herramientas y materiales del taller' },
+  { title: 'Corte a medida', text: 'Preparamos cada pieza pensando en la forma única de tus pies.', image: craftswoman, alt: 'Artesana trabajando cuidadosamente una pieza de calzado' },
+  { title: 'Ensamblado artesanal', text: 'Unimos las piezas a mano con dedicación y precisión.', image: handAssembly, alt: 'Artesana dando forma a un zapato en su mesa de trabajo' },
+  { title: 'Terminaciones y detalles', text: 'Revisamos cada detalle para que tu par sea único y duradero.', image: handFinish, alt: 'Manos ajustando los detalles de un par de zapatos' },
+  { title: 'Listo para acompañarte', text: 'Tu par queda listo en aprox. 15 días hábiles.', image: finishedBoots, alt: 'Botines terminados fotografiados entre hojas de otoño' },
 ];
 ---
 
@@ -53,7 +66,7 @@ const values = [
   <section class="container values">
     {
       values.map((v) => (
-        <div class="value offset" style={`--offset:${v.offset};background:${v.bg};border-radius:${v.radius}`}>
+        <div class="value" style={`background:${v.bg};border-radius:${v.radius}`}>
           <span class="dot" style={`background:${v.color}`} aria-hidden="true" />
           <h2>{v.title}</h2>
           <p>{v.text}</p>
@@ -61,6 +74,39 @@ const values = [
       ))
     }
   </section>
+
+  <Wave variant="pale" />
+  <section id="proceso" class="band--pale">
+    <div class="container process">
+      <div class="process-head">
+        <span class="kicker">Hecho especialmente para ti</span>
+        <h2 class="h2">Así creamos tu par, paso a paso</h2>
+      </div>
+      <ol>
+        {
+          steps.map((s, i) => (
+            <li>
+              <div class="step-visual">
+                <Picture
+                  src={s.image}
+                  alt={s.alt}
+                  widths={[140, 220]}
+                  sizes="(min-width: 1000px) 112px, 100px"
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  class="step-photo"
+                />
+                <span class:list={['step-n', { 'step-n--sage': i % 2 }]}>{i + 1}</span>
+              </div>
+              <span class="step-title">{s.title}</span>
+              <span class="step-text">{s.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+  <Wave variant="pale" position="bottom" />
 
   <section class="container pairs">
     <div class="pairs-head">
@@ -90,8 +136,8 @@ const values = [
 </Base>
 
 <style>
-  .intro { padding-block: clamp(40px, 6vw, 80px); }
-  .intro-figure { justify-self: center; width: min(100%, 440px); }
+  .intro { padding-top: var(--hero-top); padding-bottom: var(--section-y); }
+  .intro-figure { justify-self: center; width: min(100%, 400px); }
   .backdrop {
     position: absolute;
     inset: 8% -9% -7% 9%;
@@ -106,16 +152,71 @@ const values = [
   .values {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-    gap: 24px;
-    align-items: start;
+    gap: 20px;
+    align-items: stretch;
+    padding-bottom: var(--section-y);
   }
-  .value { display: flex; flex-direction: column; gap: 12px; padding: 36px; }
-  .dot { width: 48px; height: 48px; border-radius: 50%; }
+  .value { display: flex; flex-direction: column; gap: 10px; padding: 28px; }
+  .dot { width: 44px; height: 44px; border-radius: 50%; }
   .value h2 { font-size: 26px; }
   .value p { font-size: 16px; color: var(--ink-soft); }
 
-  .pairs { padding-block: clamp(40px, 6vw, 72px); }
-  .pairs-head { max-width: 680px; display: flex; flex-direction: column; gap: 18px; margin-bottom: 36px; }
+  .process {
+    padding-block: var(--section-y-tight);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .process-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+  .process-head h2 { max-width: 20ch; }
+  .process ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px 18px;
+    align-items: start;
+  }
+  .process li { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+  .process li:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    top: 46px;
+    right: -15px;
+    color: var(--sage-dark);
+    font: 600 20px/1 var(--font-body);
+  }
+  .step-visual { position: relative; flex: none; width: 112px; height: 112px; max-width: 100%; margin-bottom: 4px; }
+  .step-visual :global(.step-photo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .step-n {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 700 14px/1 var(--font-body);
+    color: var(--cream);
+    background: var(--orange);
+    border: 3px solid var(--sage-pale);
+  }
+  .step-n--sage { background: var(--sage-dark); }
+  .step-title { font: 400 20px/1.15 var(--font-display); max-width: 16ch; }
+  .step-text { font-size: 14px; color: var(--ink-soft); max-width: 24ch; }
+  @media (max-width: 1000px) {
+    .process ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .process li::after { display: none; }
+  }
+  @media (max-width: 640px) {
+    .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+    .step-visual { width: 100px; height: 100px; }
+  }
+
+  .pairs { padding-top: var(--section-y); }
+  .pairs-head { max-width: 680px; display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
   .pairs-head h2 { max-width: 16ch; }
   .pairs-head p { max-width: 52ch; }
   .pairs-grid {
@@ -124,8 +225,7 @@ const values = [
     gap: 18px;
     align-items: start;
   }
-  .pairs figure { overflow: hidden; background: var(--sand); border-radius: 44px 44px 44px 12px; }
-  .pairs figure:nth-child(even) { border-radius: 999px 999px 44px 44px; }
+  .pairs figure { overflow: hidden; background: var(--sand); border-radius: var(--radius-organic); }
   .pairs figure :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .pairs figcaption { padding: 16px 20px 20px; font: 400 19px/1.2 var(--font-display); }
 </style>
