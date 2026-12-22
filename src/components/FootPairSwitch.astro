@@ -240,18 +240,17 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
                   <span class="pt-num" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <span class="pt-body">
-                    <span class="pt-zone">{p.zone}</span>
-                    <span class="swap">
+                  <span class="pt-body swap">
                       <span class="swap-item swap-item--trad pt-txt">
+                        <span class="pt-zone">{p.zone}</span>
                         <span class="visually-hidden">Tradicional: </span>
                         <strong>{p.trad[0]}</strong> {p.trad[1]}
                       </span>
                       <span class="swap-item swap-item--free pt-txt">
+                        <span class="pt-zone">{p.zone}</span>
                         <span class="visually-hidden">Respetuoso: </span>
                         <strong>{p.free[0]}</strong> {p.free[1]}
                       </span>
-                    </span>
                   </span>
                 </button>
               </li>
@@ -545,12 +544,14 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
     text-transform: uppercase;
     color: var(--acc);
   }
-  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  /* Filas de igual alto: cada una reserva el texto más largo de ambos modos y centra el visible. */
+  .points { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: 8px; }
+  .points li { display: flex; }
 
   .pt {
     width: 100%;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     padding: 11px 14px;
     border: 2px solid transparent;
@@ -571,7 +572,6 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
     flex: none;
     width: 30px;
     height: 30px;
-    margin-top: 1px;
     border-radius: 50%;
     display: grid;
     place-items: center;
@@ -580,8 +580,10 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
     font: 400 15px/1 var(--font-display);
   }
   .pt.is-active .pt-num { background: var(--acc-2); color: var(--acc-2-ink); }
-  .pt-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pt-body { min-width: 0; align-items: center; }
   .pt-zone {
+    display: block;
+    margin-bottom: 3px;
     font: 700 11px/1.1 var(--font-body);
     letter-spacing: 0.1em;
     text-transform: uppercase;

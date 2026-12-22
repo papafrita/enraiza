@@ -136,7 +136,7 @@ const criteria = [
                 <div class="opta-angles">
                   <svg
                     class:list={['opta-top', `opta-top--${s.kind}`]}
-                    viewBox="22 0 190 306"
+                    viewBox="16 0 202 306"
                     role="img"
                     aria-label={s.topLabel}
                   >
@@ -812,8 +812,8 @@ const criteria = [
       justify-content: center;
       gap: clamp(8px, 3vw, 20px);
     }
-    .opta-top { flex: 0 0 auto; width: clamp(84px, 27vw, 120px); }
-    .opta-side { flex: 0 1 auto; width: min(100%, 240px); }
+    .opta-top { flex: 0 0 auto; width: clamp(76px, 25vw, 120px); }
+    .opta-side { flex: 1 1 0; min-width: 0; width: auto; max-width: 240px; }
 
     /* Chips + tarjeta comparativa. */
     .opta-mobile { grid-area: mobile; display: flex; flex-direction: column; gap: 10px; }
