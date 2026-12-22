@@ -1,0 +1,665 @@
+---
+// PROVISORIO (propuesta B, alternativa a FootPair.astro): un solo visor que se transforma con un interruptor Tradicional ⇄ Respetuoso.
+// Ambos dibujos viven superpuestos en el mismo escenario y se hace crossfade según data-mode en la raíz
+// (sin saltos de layout). La vista lateral además "inclina" el pie sobre el taco al pasar a tradicional.
+// Hover, foco o toque en un punto de la lista (o en un número del dibujo) ilumina su marcador.
+import {
+  flatSole,
+  heelBlock,
+  naturalBody,
+  naturalToes,
+  pointedShoe,
+  pointedUpper,
+  profile,
+  springSole,
+  squeezedBody,
+  squeezedToes,
+  toeTransform,
+  upper,
+  wideShoe,
+} from '../lib/foot-shapes';
+
+type Mode = 'trad' | 'free';
+
+// Pivote de la inclinación sobre el taco (equivale a heelTilt = rotate(10 214 99) de foot-shapes).
+const TILT_X = 214;
+const TILT_Y = 99;
+// Línea de suelo sobre la que "crece" el taco.
+const GROUND_Y = 107;
+
+const labels: Record<Mode, { top: string; side: string; live: string }> = {
+  trad: {
+    top: 'Pie en calzado tradicional, visto desde arriba: la punta estrecha amontona los dedos y desvía el dedo gordo.',
+    side: 'El mismo pie visto de lado: el taco eleva el talón sobre una suela gruesa y rígida.',
+    live: 'Mostrando calzado tradicional: punta estrecha, antepié angosto, taco elevado y suela rígida.',
+  },
+  free: {
+    top: 'Pie en calzado respetuoso, visto desde arriba: la puntera ancha deja los dedos abiertos y rectos.',
+    side: 'El mismo pie visto de lado: talón y antepié a la misma altura sobre una suela delgada y flexible.',
+    live: 'Mostrando calzado respetuoso: puntera ancha, antepié amplio, drop cero y suela flexible.',
+  },
+};
+
+// Guías de la vista superior: el número queda fijo y la línea apunta a la zona de cada horma.
+const topBadges = [
+  { n: 1, x: 186, y: 30 },
+  { n: 2, x: 198, y: 118 },
+];
+const topLeaders: Record<Mode, { x: number; y: number; tx: number; ty: number }[]> = {
+  trad: [
+    { x: 186, y: 30, tx: 146, ty: 40 },
+    { x: 198, y: 118, tx: 167, ty: 112 },
+  ],
+  free: [
+    { x: 186, y: 30, tx: 164, ty: 46 },
+    { x: 198, y: 118, tx: 176, ty: 112 },
+  ],
+};
+// Vista lateral: el 3 se desliza con el talón al subir/bajar.
+const sideBadges = [
+  { n: 3, trad: { x: 10, y: 96 }, free: { x: 4, y: 80 } },
+  { n: 4, trad: { x: 130, y: 130 }, free: { x: 130, y: 130 } },
+];
+
+const points = [
+  {
+    zone: 'Punta',
+    trad: ['Punta estrecha', 'Los dedos se amontonan y el dedo gordo se desvía hacia adentro.'],
+    free: ['Puntera ancha', 'Los dedos se abren libres, sin roce.'],
+  },
+  {
+    zone: 'Antepié',
+    trad: ['Antepié angosto', 'Roce y presión en el juanete y el meñique.'],
+    free: ['Antepié amplio', 'Apoyo estable en todo el ancho del pie.'],
+  },
+  {
+    zone: 'Talón',
+    trad: ['Taco elevado', 'El peso se carga hacia adelante y altera la postura.'],
+    free: ['Drop cero', 'Talón y antepié a la misma altura, postura alineada.'],
+  },
+  {
+    zone: 'Suela',
+    trad: ['Suela rígida', 'El pie deja de sentir el suelo y el arco trabaja menos.'],
+    free: ['Suela flexible', 'El pie se mueve libre y percibe el terreno.'],
+  },
+];
+
+const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
+  `--x-trad:${t.x}px;--y-trad:${t.y}px;--x-free:${f.x}px;--y-free:${f.y}px`;
+---
+
+<div class="optb" data-optb data-mode="free">
+  <div class="optb-card">
+    <div class="tg-wrap">
+      <div class="tg" role="group" aria-label="Elige qué calzado ver">
+        <span class="tg-ind" aria-hidden="true"></span>
+        <button type="button" class="tg-btn tg-btn--trad" data-set-mode="trad" aria-pressed="false" aria-controls="optb-stage">
+          <span class="tg-mark" aria-hidden="true">✕</span>
+          <span><span class="tg-pre">Calzado tradicional</span><span class="tg-short">Tradicional</span></span>
+        </button>
+        <button type="button" class="tg-btn tg-btn--free" data-set-mode="free" aria-pressed="true" aria-controls="optb-stage">
+          <span class="tg-mark" aria-hidden="true">✓</span>
+          <span><span class="tg-pre">Calzado respetuoso</span><span class="tg-short">Respetuoso</span></span>
+        </button>
+      </div>
+      <span class="tg-hint" aria-hidden="true">¡Toca para comparar!</span>
+    </div>
+
+    <p
+      class="visually-hidden"
+      aria-live="polite"
+      data-optb-live
+      data-live-trad={labels.trad.live}
+      data-live-free={labels.free.live}
+    >
+    </p>
+
+    <div class="optb-body">
+      <div class="stage" id="optb-stage">
+        <div class="views">
+          <svg
+            class="v-top"
+            viewBox="22 0 190 306"
+            role="img"
+            aria-label={labels.free.top}
+            data-label-trad={labels.trad.top}
+            data-label-free={labels.free.top}
+          >
+            <g class="layer layer--trad">
+              <path class="foot foot--soft" d={squeezedBody} />
+              {
+                squeezedToes.map((t) => (
+                  <ellipse class="foot foot--soft toe" cx={t.cx} cy={t.cy} rx={t.rx} ry={t.ry} transform={toeTransform(t)} />
+                ))
+              }
+              <g class="pressure">
+                <path d="M40 96q-6 12 0 24" />
+                <path d="M32 92q-8 16 0 32" />
+                <path d="M168 82q6 10 2 22" />
+              </g>
+              <path class="shoe shoe--trad" d={pointedShoe} />
+              {topLeaders.trad.map((m, i) => <path class="leader" data-i={i + 1} d={`M${m.x} ${m.y}L${m.tx} ${m.ty}`} />)}
+            </g>
+            <g class="layer layer--free">
+              <path class="foot" d={naturalBody} />
+              {
+                naturalToes.map((t) => (
+                  <ellipse class="foot toe" cx={t.cx} cy={t.cy} rx={t.rx} ry={t.ry} transform={toeTransform(t)} />
+                ))
+              }
+              <path class="shoe shoe--free" d={wideShoe} />
+              {topLeaders.free.map((m, i) => <path class="leader" data-i={i + 1} d={`M${m.x} ${m.y}L${m.tx} ${m.ty}`} />)}
+            </g>
+            {
+              topBadges.map((b) => (
+                <g class="badge" data-i={b.n} style={badgeStyle(b, b)}>
+                  <circle class="badge-ring" r="12" />
+                  <circle class="badge-dot" r="12" />
+                  <text dy="5">{b.n}</text>
+                </g>
+              ))
+            }
+          </svg>
+
+          <svg
+            class="v-side"
+            viewBox="0 0 280 132"
+            role="img"
+            aria-label={labels.free.side}
+            data-label-trad={labels.trad.side}
+            data-label-free={labels.free.side}
+          >
+            <defs>
+              <linearGradient id="optb-fade" x1="0" y1="-40" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#000" />
+                <stop offset="1" stop-color="#fff" />
+              </linearGradient>
+              <mask id="optb-leg" maskUnits="userSpaceOnUse" x="-40" y="-60" width="340" height="220">
+                <rect x="-40" y="-60" width="340" height="220" fill="url(#optb-fade)" />
+              </mask>
+            </defs>
+            <!-- viewBox con origen 0 0 (contenido desplazado) para que los transform-origin CSS no dependan del navegador. -->
+            <g transform="translate(14 -28)">
+            <path class="ground" d="M0 108H262" />
+            <g mask="url(#optb-leg)">
+              <g transform={`translate(${TILT_X} ${TILT_Y})`}>
+                <g class="tilt">
+                  <g transform={`translate(${-TILT_X} ${-TILT_Y})`}>
+                    <path class="foot foot--side" d={profile} />
+                    <g class="layer layer--free">
+                      <path class="upper upper--free" d={upper} />
+                      <path class="sole" d={flatSole} />
+                    </g>
+                    <g class="layer layer--trad">
+                      <path class="upper upper--trad" d={pointedUpper} />
+                      <path class="sole sole--rigid" d={springSole} />
+                      <g class="pressure">
+                        <path d="M198 73q13-8 26 2" />
+                        <path d="M194 64q19-12 38 3" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+            <g transform={`translate(0 ${GROUND_Y})`}>
+              <g class="heel">
+                <g transform={`translate(0 ${-GROUND_Y})`}>
+                  <path class="sole sole--rigid" d={heelBlock} />
+                </g>
+              </g>
+            </g>
+            {
+              sideBadges.map((b) => (
+                <g class="badge badge--lg" data-i={b.n} style={badgeStyle(b.trad, b.free)}>
+                  <circle class="badge-ring" r="16" />
+                  <circle class="badge-dot" r="16" />
+                  <text dy="6">{b.n}</text>
+                </g>
+              ))
+            }
+            </g>
+          </svg>
+        </div>
+        <p class="stage-cap swap">
+          <span class="swap-item swap-item--trad">El pie se adapta al zapato</span>
+          <span class="swap-item swap-item--free">El zapato se adapta al pie</span>
+        </p>
+      </div>
+
+      <div class="points-col">
+        <p class="points-kicker swap">
+          <span class="swap-item swap-item--trad">Lo que le pasa a tu pie</span>
+          <span class="swap-item swap-item--free">Lo que gana tu pie</span>
+        </p>
+        <ol class="points" aria-label="Cuatro puntos clave del calzado">
+          {
+            points.map((p, i) => (
+              <li>
+                <button type="button" class="pt" data-i={i + 1} aria-pressed="false">
+                  <span class="pt-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span class="pt-body">
+                    <span class="pt-zone">{p.zone}</span>
+                    <span class="swap">
+                      <span class="swap-item swap-item--trad pt-txt">
+                        <span class="visually-hidden">Tradicional: </span>
+                        <strong>{p.trad[0]}</strong> {p.trad[1]}
+                      </span>
+                      <span class="swap-item swap-item--free pt-txt">
+                        <span class="visually-hidden">Respetuoso: </span>
+                        <strong>{p.free[0]}</strong> {p.free[1]}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Mode = 'trad' | 'free';
+
+  document.querySelectorAll<HTMLElement>('[data-optb]').forEach((root) => {
+    const modeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-set-mode]'));
+    const live = root.querySelector<HTMLElement>('[data-optb-live]');
+    const svgs = Array.from(root.querySelectorAll<SVGSVGElement>('svg[data-label-trad]'));
+    const items = Array.from(root.querySelectorAll<HTMLButtonElement>('.pt'));
+    let pinned: number | null = null;
+
+    const setMode = (mode: Mode, announce = true) => {
+      if (root.dataset.mode === mode) return;
+      root.dataset.mode = mode;
+      modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === mode)));
+      svgs.forEach((svg) => {
+        const label = mode === 'trad' ? svg.dataset.labelTrad : svg.dataset.labelFree;
+        if (label) svg.setAttribute('aria-label', label);
+      });
+      if (announce && live) {
+        live.textContent = (mode === 'trad' ? live.dataset.liveTrad : live.dataset.liveFree) ?? '';
+      }
+      root.classList.add('has-switched');
+    };
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.setMode as Mode));
+      // Flechas izquierda/derecha cambian de modo dentro del interruptor.
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const next = modeButtons[e.key === 'ArrowLeft' ? 0 : 1];
+        if (!next) return;
+        next.focus();
+        setMode(next.dataset.setMode as Mode);
+      });
+    });
+
+    const show = (n: number | null) => {
+      if (n) root.dataset.point = String(n);
+      else delete root.dataset.point;
+      root.querySelectorAll<HTMLElement | SVGElement>('.pt, .badge, .leader').forEach((el) => {
+        el.classList.toggle('is-active', n !== null && Number(el.dataset.i) === n);
+      });
+      items.forEach((it) => it.setAttribute('aria-pressed', String(pinned !== null && Number(it.dataset.i) === pinned)));
+    };
+
+    const toggle = (n: number) => {
+      pinned = pinned === n ? null : n;
+      show(pinned);
+    };
+
+    items.forEach((it) => {
+      const n = Number(it.dataset.i);
+      it.addEventListener('mouseenter', () => show(n));
+      it.addEventListener('mouseleave', () => show(pinned));
+      it.addEventListener('focus', () => show(n));
+      it.addEventListener('blur', () => show(pinned));
+      it.addEventListener('click', () => toggle(n));
+    });
+
+    root.querySelectorAll<SVGGElement>('.badge').forEach((badge) => {
+      const n = Number(badge.dataset.i);
+      badge.addEventListener('mouseenter', () => show(n));
+      badge.addEventListener('mouseleave', () => show(pinned));
+      badge.addEventListener('click', () => toggle(n));
+    });
+
+    root.classList.add('is-live');
+  });
+</script>
+
+<style>
+  /* Acentos por modo: todo el componente se tiñe desde aquí. */
+  .optb {
+    --acc: var(--sage-dark);
+    --acc-2: var(--orange);
+    --acc-2-ink: var(--ink);
+    --stage: var(--sage-pale);
+    --stage-strong: var(--sage-light);
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+  .optb[data-mode='trad'] {
+    --acc: var(--ink);
+    --acc-2: var(--orange-ink);
+    --acc-2-ink: var(--cream);
+    --stage: var(--sand);
+    --stage-strong: var(--sand-hover);
+  }
+
+  .optb-card {
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: var(--radius-card);
+    padding: clamp(14px, 2.4vw, 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2vw, 20px);
+  }
+
+  /* ---------- Interruptor segmentado ---------- */
+  .tg-wrap { position: relative; max-width: 100%; }
+  .tg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--sand);
+    box-shadow: inset 0 0 0 2px rgb(31 58 49 / 0.1);
+  }
+  .tg-ind {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc(50% - 5px);
+    border-radius: 999px;
+    background: var(--acc);
+    box-shadow: 0 4px 12px rgb(31 58 49 / 0.22);
+    transform: translateX(100%);
+  }
+  .optb[data-mode='trad'] .tg-ind { transform: translateX(0); }
+
+  .tg-short { display: none; }
+  .tg-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-soft);
+    font: 400 18px/1.1 var(--font-display);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tg-btn:hover { color: var(--ink); }
+  .tg-btn[aria-pressed='true'] { color: var(--cream); cursor: default; }
+  .tg-mark {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--cream);
+    font: 700 13px/1 var(--font-body);
+  }
+  .tg-btn--free .tg-mark { background: var(--sage-dark); }
+  .tg-btn--trad[aria-pressed='true'] .tg-mark { background: var(--cream); color: var(--ink); }
+  .tg-btn--free[aria-pressed='true'] .tg-mark { background: var(--orange); color: var(--ink); }
+  .tg-btn:focus-visible { outline-offset: -4px; outline-color: var(--orange); }
+
+  /* Pista para invitar al contraste: solo con JS y hasta el primer cambio. */
+  .tg-hint {
+    position: absolute;
+    left: 8px;
+    top: -14px;
+    z-index: 2;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--ink);
+    font: 700 11.5px/1.2 var(--font-body);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: rotate(-5deg);
+    display: none;
+  }
+  .optb.is-live:not(.has-switched) .tg-hint { display: block; }
+
+  /* ---------- Cuerpo: visor + lista viva ---------- */
+  .optb-body {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(16px, 2.4vw, 28px);
+    align-items: stretch;
+  }
+
+  .stage {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 16px 14px;
+    border-radius: 24px;
+    background: var(--stage);
+  }
+  .views {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 18px);
+    min-width: 0;
+  }
+  .v-top { flex: 0 1 36%; max-width: 170px; min-width: 0; height: auto; overflow: visible; }
+  .v-side { flex: 0 1 60%; max-width: 280px; min-width: 0; height: auto; overflow: visible; }
+
+  .stage-cap {
+    margin: 0;
+    text-align: center;
+    font: 400 17px/1.2 var(--font-display);
+    color: var(--acc);
+  }
+
+  /* Textos que cambian con el modo: ambos ocupan la misma celda, así la altura no salta. */
+  .swap { display: grid; }
+  .swap-item { grid-area: 1 / 1; }
+  .optb[data-mode='free'] .swap-item--trad,
+  .optb[data-mode='trad'] .swap-item--free { visibility: hidden; opacity: 0; }
+
+  /* ---------- Dibujos ---------- */
+  .foot { fill: var(--orange); }
+  .foot--soft { fill: var(--orange-soft); }
+  .optb[data-mode='trad'] .foot--side { fill: var(--orange-soft); }
+  .toe { stroke: var(--cream); stroke-width: 3; paint-order: stroke; }
+  .pressure path { fill: none; stroke: var(--orange-ink); stroke-width: 3; stroke-linecap: round; }
+  .shoe { fill: none; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .shoe--trad { stroke: var(--ink); }
+  .shoe--free { stroke: var(--sage-dark); stroke-dasharray: 9 6; }
+  .ground { stroke: var(--sage); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 8; }
+  .sole { fill: var(--sage-dark); }
+  .sole--rigid { fill: var(--ink); }
+  .upper { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .upper--free { stroke: var(--sage-dark); stroke-dasharray: 8 5; }
+  .upper--trad { stroke: var(--ink); }
+  .layer--trad .leader { stroke: var(--ink); }
+  .layer--free .leader { stroke: var(--sage-dark); }
+  .leader { fill: none; stroke-width: 2; }
+
+  /* Capas superpuestas: solo la del modo activo se ve. */
+  .v-top .layer { transform-box: fill-box; transform-origin: 50% 100%; }
+  .optb[data-mode='free'] .layer--trad,
+  .optb[data-mode='trad'] .layer--free { opacity: 0; }
+  .optb[data-mode='free'] .v-top .layer--trad,
+  .optb[data-mode='trad'] .v-top .layer--free { transform: scale(0.94); }
+
+  /* Vista lateral: el pie se inclina sobre la punta y el taco crece desde el suelo. */
+  .tilt { transform: rotate(0deg); }
+  .optb[data-mode='trad'] .tilt { transform: rotate(10deg); }
+  .heel { transform: scaleY(0); opacity: 0; }
+  .optb[data-mode='trad'] .heel { transform: scaleY(1); opacity: 1; }
+
+  /* Marcadores numerados: posición por modo (el 3 sigue al talón). */
+  .badge { transform: translate(var(--x-free), var(--y-free)); }
+  .optb[data-mode='trad'] .badge { transform: translate(var(--x-trad), var(--y-trad)); }
+  .badge-dot { fill: var(--acc); }
+  .badge text { font: 400 14px/1 var(--font-display); fill: var(--cream); text-anchor: middle; pointer-events: none; }
+  .badge--lg text { font-size: 18px; }
+  .badge-ring {
+    fill: none;
+    stroke: var(--acc);
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  /* ---------- Lista viva de 4 puntos ---------- */
+  .points-col { min-width: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .points-kicker {
+    margin: 0;
+    padding-left: 4px;
+    font: 700 12px/1.2 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--acc);
+  }
+  .points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  .pt {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: 400 14.5px/1.4 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pt:hover,
+  .pt.is-active { background: var(--stage); }
+  .pt.is-active { border-color: var(--acc); }
+  .pt:focus-visible { outline-offset: 2px; }
+
+  .pt-num {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin-top: 1px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--acc);
+    color: var(--cream);
+    font: 400 15px/1 var(--font-display);
+  }
+  .pt.is-active .pt-num { background: var(--acc-2); color: var(--acc-2-ink); }
+  .pt-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pt-zone {
+    font: 700 11px/1.1 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--acc);
+  }
+  .pt-txt strong { font: 400 17px/1.2 var(--font-display); color: var(--ink); margin-right: 2px; }
+
+  /* Interacción (solo con JS): resaltar un punto y atenuar el resto. */
+  .optb.is-live .badge { cursor: pointer; }
+  .optb.is-live[data-point] .pt:not(.is-active) { opacity: 0.55; }
+  .optb.is-live[data-point] .leader:not(.is-active) { opacity: 0.25; }
+  .optb.is-live[data-point] .badge:not(.is-active) { opacity: 0.6; }
+  .badge.is-active .badge-dot { fill: var(--acc-2); }
+  .badge.is-active text { fill: var(--acc-2-ink); }
+  .optb.is-live .badge.is-active .badge-ring { opacity: 0.6; }
+
+  /* ---------- Movimiento (solo si la persona no pidió reducirlo) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .tg-ind { transition: transform 420ms cubic-bezier(0.34, 1.4, 0.5, 1), background-color 320ms ease; }
+    .tg-btn, .tg-mark { transition: color 220ms ease, background-color 220ms ease; }
+    .stage { transition: background-color 450ms ease; }
+    .stage-cap, .points-kicker, .pt-zone, .pt-num { transition: color 320ms ease, background-color 320ms ease; }
+    .pt { transition: background-color var(--ease), border-color var(--ease), opacity var(--ease); }
+
+    .swap-item { transition: opacity 280ms ease, transform 280ms ease, visibility 0s linear 0s; }
+    .optb[data-mode='free'] .swap-item--trad,
+    .optb[data-mode='trad'] .swap-item--free {
+      transform: translateY(4px);
+      transition: opacity 200ms ease, transform 200ms ease, visibility 0s linear 200ms;
+    }
+
+    .layer { transition: opacity 420ms ease, transform 520ms cubic-bezier(0.34, 1.3, 0.5, 1); }
+    .tilt { transition: transform 620ms cubic-bezier(0.34, 1.35, 0.5, 1); }
+    .heel { transition: transform 520ms cubic-bezier(0.34, 1.35, 0.5, 1), opacity 300ms ease; }
+    .optb[data-mode='free'] .heel { transition: transform 360ms ease, opacity 360ms ease; }
+    .foot--side { transition: fill 420ms ease; }
+    .badge { transition: transform 620ms cubic-bezier(0.34, 1.35, 0.5, 1), opacity 220ms ease; }
+    .badge-dot, .badge text, .badge-ring { transition: fill 320ms ease, stroke 320ms ease; }
+    .leader { transition: opacity 220ms ease; }
+
+    .optb.is-live .badge.is-active .badge-ring { animation: optb-ping 1.8s ease-out infinite; }
+    .shoe--free { animation: optb-dash 8s linear infinite; }
+    .pressure path { animation: optb-pressure 1.8s ease-in-out infinite; }
+    .optb.is-live:not(.has-switched) .tg-hint { animation: optb-bob 2.4s ease-in-out infinite; }
+
+    @keyframes optb-ping {
+      0% { transform: scale(1); opacity: 0.65; }
+      80%, 100% { transform: scale(1.8); opacity: 0; }
+    }
+    @keyframes optb-dash { to { stroke-dashoffset: -90; } }
+    @keyframes optb-pressure {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @keyframes optb-bob {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      50% { transform: rotate(-5deg) translateY(-3px); }
+    }
+  }
+
+  /* ---------- Tarjeta angosta (móvil): apilado compacto, vistas siempre lado a lado ---------- */
+  @container (max-width: 700px) {
+    .optb-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .stage { padding: 14px 12px 10px; gap: 6px; border-radius: 20px; }
+    .v-top { flex-basis: 31%; max-width: 120px; }
+    .v-side { flex-basis: 64%; max-width: 240px; }
+    .stage-cap { font-size: 15px; }
+    .points-kicker { display: none; }
+    .points { gap: 4px; }
+    .pt { padding: 7px 10px; gap: 10px; font-size: 13.5px; line-height: 1.35; border-radius: 14px; }
+    .pt-num { width: 26px; height: 26px; font-size: 13px; }
+    .pt-zone { display: none; }
+    .pt-txt strong { font-size: 15.5px; }
+  }
+  @container (max-width: 460px) {
+    .tg-wrap { width: 100%; }
+    .tg-btn { min-height: 48px; padding: 0 10px; gap: 7px; font-size: 16px; }
+    .tg-pre { display: none; }
+    .tg-short { display: inline; }
+  }
+</style>

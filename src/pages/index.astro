@@ -5,20 +5,14 @@ import Base from '../layouts/Base.astro';
 import Wave from '../components/Wave.astro';
 import ModelQuickView from '../components/ModelQuickView.astro';
 import FootPair from '../components/FootPair.astro';
+// PROVISORIO: alternativa B para presentar las dos propuestas. Borrar junto con el selector .why-variants.
+import FootPairSwitch from '../components/FootPairSwitch.astro';
 import { getModelos } from '../lib/modelos';
 import { site } from '../site.config';
 import foot from '../assets/foot.png';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM (1).jpeg';
 
 const modelos = await getModelos();
-
-// Beneficios que complementan el infográfico (no repiten sus cuatro criterios).
-const benefits = [
-  { title: 'Pies más fuertes', text: 'Ayuda a fortalecer músculos y movilidad del pie.' },
-  { title: 'Pisada consciente', text: 'Promueve un caminar más estable y consciente.' },
-  { title: 'Mejor equilibrio', text: 'Aumenta la percepción del terreno y el equilibrio.' },
-  { title: 'Comodidad real', text: 'Comodidad todo el día, sin restringir el movimiento.' },
-];
 
 // PENDIENTE: textos de ejemplo — reemplazar por testimonios reales.
 const testimonials = [
@@ -58,6 +52,16 @@ const testimonials = [
     </div>
   </section>
 
+  <section class="container models">
+    <div class="models-head">
+      <h2 class="h2">Nuestros modelos</h2>
+      <a href={url('/tienda/')} class="btn btn--outline btn--sm">Ver tienda completa →</a>
+    </div>
+    <div class="models-grid">
+      {modelos.map((m) => <ModelQuickView modelo={m} />)}
+    </div>
+  </section>
+
   <Wave variant="sage" />
   <section class="band">
     <div class="container why">
@@ -68,33 +72,25 @@ const testimonials = [
           alteran esa función con hormas estrechas, suelas rígidas o tacos elevados.
         </p>
       </div>
-      <FootPair />
-      <ul class="why-list">
-        {
-          benefits.map((b, i) => (
-            <li style={`background:${i % 2 ? 'var(--sage-pale)' : 'var(--cream)'}`}>
-              <span class="check" aria-hidden="true">✓</span>
-              <span class="why-item">
-                <strong>{b.title}</strong>
-                {b.text}
-              </span>
-            </li>
-          ))
-        }
-      </ul>
+      <!-- PROVISORIO: selector para presentar las propuestas A y B. Al decidir, dejar solo un componente
+           y borrar este fieldset, .why-variant y FootPairSwitch.astro (o FootPair.astro). -->
+      <fieldset class="why-variants">
+        <legend class="visually-hidden">Propuesta de diseño para esta sección</legend>
+        <span class="why-variants-label" aria-hidden="true">Propuesta</span>
+        <label>
+          <input type="radio" name="why-variant" value="a" checked />
+          <span>A · Acordeón</span>
+        </label>
+        <label>
+          <input type="radio" name="why-variant" value="b" />
+          <span>B · Interruptor</span>
+        </label>
+      </fieldset>
+      <div class="why-variant why-variant--a"><FootPair /></div>
+      <div class="why-variant why-variant--b"><FootPairSwitch /></div>
     </div>
   </section>
   <Wave variant="sage" position="bottom" />
-
-  <section class="container models">
-    <div class="models-head">
-      <h2 class="h2">Nuestros modelos</h2>
-      <a href={url('/tienda/')} class="btn btn--outline btn--sm">Ver tienda completa →</a>
-    </div>
-    <div class="models-grid">
-      {modelos.map((m) => <ModelQuickView modelo={m} />)}
-    </div>
-  </section>
 
   <section class="teaser-wrap">
     <div class="teaser">
@@ -134,6 +130,7 @@ const testimonials = [
       </section>
     )
   }
+
 </Base>
 
 <script>
@@ -155,6 +152,20 @@ const testimonials = [
   });
 
   document.querySelectorAll<HTMLElement>('[data-quickview-picker]').forEach(initPicker);
+
+  // PROVISORIO: selector de propuestas A/B. ?propuesta=b abre directo la B para compartir el enlace.
+  const variantInputs = document.querySelectorAll<HTMLInputElement>('input[name="why-variant"]');
+  const initial = new URLSearchParams(location.search).get('propuesta');
+  variantInputs.forEach((input) => {
+    if (input.value === initial) input.checked = true;
+    input.addEventListener('change', () => {
+      const params = new URLSearchParams(location.search);
+      if (input.value === 'a') params.delete('propuesta');
+      else params.set('propuesta', input.value);
+      const qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    });
+  });
 </script>
 
 <style>
@@ -205,30 +216,50 @@ const testimonials = [
   }
   .why-text { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
   .why-text p { font-size: 18px; max-width: 58ch; }
-  .why-list {
-    list-style: none;
+  .why-variant { width: 100%; }
+
+  /* PROVISORIO: selector de propuestas A/B (solo para presentar; borrar al decidir). */
+  .why-variants {
     margin: 0;
-    padding: 0;
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 12px;
-    align-items: stretch;
-  }
-  .why-list li {
+    padding: 5px;
+    border: 2px dashed var(--cream);
+    border-radius: 999px;
     display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 16px 18px;
-    border-radius: var(--radius-organic);
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 1.4;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
   }
-  .why-item strong { display: block; font: 400 19px/1.2 var(--font-display); color: var(--ink); margin-bottom: 2px; }
+  .why-variants-label {
+    padding: 0 8px 0 10px;
+    font: 600 12px/1 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .why-variants label { position: relative; cursor: pointer; }
+  .why-variants input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .why-variants label span {
+    display: block;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font: 600 14.5px/1 var(--font-body);
+    color: var(--cream);
+    white-space: nowrap;
+    transition: background-color var(--ease), color var(--ease);
+  }
+  .why-variants label:hover span { background: rgb(255 247 228 / 0.16); }
+  .why-variants input:checked + span { background: var(--cream); color: var(--ink); }
+  .why-variants input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .why:has(input[value='a']:checked) .why-variant--b,
+  .why:has(input[value='b']:checked) .why-variant--a { display: none; }
+  @media (max-width: 420px) {
+    .why-variants-label { display: none; }
+    .why-variants label span { padding: 9px 13px; font-size: 14px; }
+  }
 
   /* Modelos */
-  .models { padding-block: var(--section-y); }
+  /* El hero ya trae su padding inferior; Modelos abre directo y la banda salvia viene después. */
+  .models { padding-bottom: var(--section-y); }
   .models-head {
     display: flex;
     flex-wrap: wrap;
@@ -248,7 +279,7 @@ const testimonials = [
   }
 
   /* Talleres teaser */
-  .teaser-wrap { padding: 0 var(--gutter); }
+  .teaser-wrap { padding: var(--section-y) var(--gutter) 0; }
   .teaser {
     max-width: var(--maxw);
     margin: 0 auto;
