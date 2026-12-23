@@ -2,7 +2,7 @@
 export const site = {
   name: 'Enraíza',
   // Dominio público (se usa en canonical, Open Graph y sitemap).
-  url: 'https://enraizazapatos.cl',
+  url: 'https://enraiza.cl',
   whatsapp: '56939362967',
   address: 'Yungay 735, Valdivia',
   instagram: 'enraizazapatos',

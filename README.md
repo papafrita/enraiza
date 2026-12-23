@@ -41,7 +41,7 @@ Los favicons se generan desde el logo con `node scripts/favicons.mjs`.
 ## Pendientes con el cliente
 
 - [x] Número de WhatsApp actualizado.
-- [ ] Dominio definitivo (`site.url`, hoy `https://enraizazapatos.cl`).
+- [x] Dominio definitivo: `https://enraiza.cl` (`site.url`).
 - [ ] Testimonios reales (los actuales son de ejemplo).
 - [ ] Fechas, duración y valor de los talleres.
 - [ ] Confirmar horarios, nombres de los fundadores y email (página Contacto).
