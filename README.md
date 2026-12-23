@@ -30,6 +30,8 @@ y no hay que cambiar código.
 | WhatsApp, Instagram, email, dominio, mostrar/ocultar testimonios | `src/site.config.ts` |
 | Modelos (agregar uno = agregar un JSON + su foto) | `src/content/modelos/*.json`, fotos en `src/assets/modelos/` |
 | Tabla de tallas, tipos de suela, confección (ergonómico/barefoot) y filtros de la tienda | `src/lib/modelos.ts` |
+| Formulario de pedido / consulta de la tienda | `src/components/OrderForm.astro`, mensaje en `src/lib/picker.ts` |
+| Textos de “unisex” | `unisexNote` y `modeloFeatures` en `src/lib/modelos.ts` |
 | Colores, tipografía, botones, acordeón | `src/styles/global.css` |
 | Páginas | `src/pages/` |
 

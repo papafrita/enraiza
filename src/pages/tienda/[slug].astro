@@ -5,7 +5,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Wave from '../../components/Wave.astro';
 import ModelCard from '../../components/ModelCard.astro';
-import { getModelos, builds, sizes, soles, modeloHref, type Modelo } from '../../lib/modelos';
+import { getModelos, builds, sizes, soles, modeloFeatures, modeloHref, type Modelo } from '../../lib/modelos';
 import { reservation } from '../../lib/picker';
 
 export const getStaticPaths = (async () => {
@@ -35,12 +35,13 @@ const jsonLd = {
   url: new URL(modeloHref(modelo), Astro.site).href,
   brand: { '@type': 'Brand', name: 'Enraíza' },
   material: 'Cuero',
+  audience: { '@type': 'PeopleAudience', suggestedGender: 'unisex' },
 };
 ---
 
 <Base
   title={`${m.name} · ${m.kind}`}
-  description={`${m.name}: ${m.description} Calzado respetuoso hecho a mano y a medida en Valdivia.`}
+  description={`${m.name}: ${m.description} Calzado respetuoso unisex, hecho a mano y a medida en Valdivia.`}
   ogImage={m.image}
   jsonLd={jsonLd}
 >
@@ -66,7 +67,7 @@ const jsonLd = {
         <h1>{m.name}</h1>
         <p class="lead">{m.description}</p>
         <ul class="features">
-          {m.features.map((f) => <li>{f}</li>)}
+          {modeloFeatures(modelo).map((f) => <li>{f}</li>)}
         </ul>
 
         <div class="group">

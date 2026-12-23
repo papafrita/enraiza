@@ -3,9 +3,9 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import BuildDiagram from '../../components/BuildDiagram.astro';
-import { getModelos, categories, builds, sizes, modeloHref } from '../../lib/modelos';
+import OrderForm from '../../components/OrderForm.astro';
+import { getModelos, categories, builds, sizes, unisexNote, modeloHref } from '../../lib/modelos';
 import { url } from '../../lib/url';
-import { waLink } from '../../site.config';
 import manio from '../../assets/modelos/manio.png';
 
 const modelos = await getModelos();
@@ -28,7 +28,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
 
 <Base
   title="Tienda"
-  description="Modelos de calzado respetuoso hechos a mano y a medida en Valdivia, en confección ergonómica o barefoot. Guía para medir tu pie y tabla de tallas."
+  description="Modelos unisex de calzado respetuoso, hechos a mano y a medida en Valdivia, en confección ergonómica o barefoot. Guía para medir tu pie y tabla de tallas."
   ogImage={manio}
 >
   <section class="container intro">
@@ -37,6 +37,8 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
       Cada par se hace a mano y a medida. Elige tu modelo y cómo confeccionarlo, ergonómico o barefoot, y escríbenos:
       te ayudamos con la talla, el cuero y el tipo de suela.
     </p>
+    <p class="unisex"><Icon name="users" size={22} color="var(--sage-dark)" />{unisexNote}</p>
+    <a href="#pedido" class="btn btn--orange">Hacer un pedido o consulta</a>
   </section>
 
   <section class="container catalog" aria-label="Modelos">
@@ -69,7 +71,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
                 />
               </span>
               <span class="product-name">{m.data.name}</span>
-              <span class="product-kind">{m.data.kind}</span>
+              <span class="product-kind">{m.data.kind} · Unisex</span>
             </a>
           </li>
         ))
@@ -81,7 +83,6 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     <div class="builds-head">
       <span class="kicker">Tú eliges cómo se hace</span>
       <h2 class="h2">Un mismo modelo, dos formas de confeccionarlo</h2>
-      <p class="lead">Cualquiera de nuestros modelos se puede hacer ergonómico o barefoot. La diferencia está en los refuerzos.</p>
     </div>
     <div class="builds-grid">
       {
@@ -97,10 +98,6 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
         ))
       }
     </div>
-    <p class="builds-help">
-      ¿No sabes cuál elegir?{' '}
-      <a href={waLink('Hola Enraíza, ¿me ayudan a elegir entre confección ergonómica y barefoot?')} target="_blank" rel="noopener">Escríbenos y te orientamos</a>.
-    </p>
   </section>
 
   <section class="container production" aria-label="Producción artesanal">
@@ -126,6 +123,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     <div class="guide-text">
       <span class="kicker"><Icon name="ruler" size={16} color="var(--sage-dark)" />Guía de tallas</span>
       <h2 class="h2">Mídelo en casa y encuentra tu <span class="accent">talla</span></h2>
+      <p>La tabla es una sola para todas las personas, porque todos los modelos son unisex.</p>
       <ol class="measure">
         {
           measure.map((text, i) => (
@@ -136,18 +134,6 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
           ))
         }
       </ol>
-      <div class="callout">
-        <h3>¿Por qué tu talla comercial no coincide?</h3>
-        <p>
-          Medimos la huella real, de pie y con tu peso, y añadimos <strong>8 a 12 mm de holgura funcional</strong>{' '}
-          para que los dedos se muevan sin compresión. Por eso tu talla puede variar respecto de la industrial.
-        </p>
-      </div>
-      <p class="guide-help">
-        ¿Estás entre dos medidas?{' '}
-        <a href={waLink('Hola Enraíza, ¿me ayudan a elegir mi talla?')} target="_blank" rel="noopener">Escríbenos por WhatsApp</a>:
-        como hacemos cada par a medida, lo ajustamos a tu pie.
-      </p>
     </div>
     <div class="table-box">
       {
@@ -171,6 +157,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
         ))
       }
     </div>
+    <OrderForm modelos={modelos} />
   </section>
 </Base>
 
@@ -206,6 +193,9 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     gap: 14px;
   }
   .intro p { max-width: 56ch; }
+  .unisex { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .unisex :global(svg) { flex: none; }
+  .intro .btn { align-self: flex-start; margin-top: 6px; }
 
   .catalog { padding-top: 16px; padding-bottom: var(--section-y); }
   .catalog-bar {
@@ -256,25 +246,30 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
   }
 
   .builds { padding-bottom: var(--section-y); display: flex; flex-direction: column; gap: 24px; }
-  .builds-head { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-  .builds-head h2 { max-width: 20ch; }
-  .builds-head p { max-width: 52ch; }
-  .builds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+  .builds-head { display: grid; justify-items: start; gap: 14px; }
+  .builds-head h2 { font-size: clamp(32px, 3.6vw, 46px); }
+  .builds-grid { display: grid; gap: 20px; }
   .build {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    display: grid;
+    align-items: center;
+    gap: 20px clamp(20px, 2.5vw, 32px);
     background: var(--sand);
     border-radius: var(--radius-card);
-    padding: clamp(20px, 3vw, 32px);
+    padding: clamp(20px, 2.4vw, 30px);
   }
-  .build :global(.build-diagram) { max-width: 360px; margin-inline: auto; }
-  .build-text { display: flex; flex-direction: column; gap: 8px; }
-  .build h3 { font-size: clamp(28px, 3vw, 36px); }
-  .build-hint { font: 600 13px/1.3 var(--font-body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage-dark); }
-  .build p { color: var(--ink-soft); max-width: 46ch; margin-top: 4px; }
-  .builds-help { font-size: 16px; color: var(--ink-soft); }
-  .builds-help a { font-weight: 600; }
+  .build :global(.build-diagram) { max-width: 260px; }
+  .build-text { display: flex; flex-direction: column; gap: 6px; }
+  .build h3 { font-size: clamp(26px, 2.6vw, 32px); }
+  .build-hint { font: 600 14px/1.35 var(--font-body); color: var(--sage-dark); }
+  .build p { font-size: 16px; line-height: 1.5; color: var(--ink-soft); max-width: 46ch; margin-top: 2px; }
+  /* Zapato al lado del texto cuando la tarjeta es ancha: una sola columna, o dos en escritorio. */
+  @media (min-width: 540px) and (max-width: 799px), (min-width: 1040px) {
+    .build { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .build-text { align-self: start; }
+  }
+  @media (min-width: 800px) {
+    .builds-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   .production {
     padding-bottom: var(--section-y);
@@ -330,20 +325,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     place-items: center;
     font: 400 19px/1 var(--font-display);
   }
-  .callout {
-    background: var(--sand);
-    border-radius: var(--radius-organic);
-    padding: 20px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-width: 560px;
-  }
-  .callout h3 { font-size: 20px; }
-  .callout p { font-size: 15.5px; color: var(--ink-soft); }
-  .callout strong { color: var(--orange-ink); }
-  .guide-help { font-size: 16px; color: var(--ink-soft); max-width: 52ch; }
-  .guide-help a { font-weight: 600; }
+  .guide :global(.order) { grid-column: 1 / -1; }
 
   .table-box {
     background: var(--sage);

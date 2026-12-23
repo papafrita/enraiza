@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { modeloHref, builds, sizes, soles, type Modelo } from '../lib/modelos';
+import { modeloFeatures, modeloHref, builds, sizes, soles, type Modelo } from '../lib/modelos';
 import { reservation } from '../lib/picker';
 
 interface Props {
@@ -53,7 +53,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
       <h3 id={titleId}>{m.name}</h3>
       <p class="lead">{m.description}</p>
       <ul class="features">
-        {m.features.map((f) => <li>{f}</li>)}
+        {modeloFeatures(modelo).map((f) => <li>{f}</li>)}
       </ul>
 
       <div class="group">

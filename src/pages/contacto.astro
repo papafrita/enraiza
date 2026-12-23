@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Accordion from '../components/Accordion.astro';
+import { sizeRange } from '../lib/modelos';
 import { url } from '../lib/url';
 import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.config';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
@@ -10,6 +11,7 @@ import sala from '../assets/donde/sala.jpg';
 
 const faqs: [string, string][] = [
   ['¿Cómo sé cuál es mi talla?', 'Mide tu pie descalzo del talón al dedo más largo y revisa la guía de tallas. Si tienes dudas, te ayudamos por WhatsApp.'],
+  ['¿Los modelos son de mujer o de hombre?', `Todos nuestros modelos son unisex. Los hacemos de la talla ${sizeRange} y ajustamos cada par a tu pie.`],
   ['¿Cuánto demora mi par?', 'Cada par se hace a mano; te confirmamos el plazo al momento de reservar.'],
   ['¿Hacen envíos?', 'Sí, coordinamos envío o retiro en Valdivia al confirmar tu pedido.'],
   ['¿Qué es el calzado respetuoso?', 'Calzado con horma ancha, suela flexible y sin taco, que deja al pie moverse de forma natural.'],

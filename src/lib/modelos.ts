@@ -37,6 +37,11 @@ export const sizes: { cm: string; talla: number }[] = [
   [26.5, 40], [27.5, 41], [28, 42], [28.5, 43], [29.5, 44], [30, 45],
 ].map(([cm, talla]) => ({ cm: String(cm).replace('.', ','), talla }));
 
+// Todos los modelos son unisex: una sola tabla de tallas para todas las personas.
+export const sizeRange = `${sizes[0].talla} a la ${sizes[sizes.length - 1].talla}`;
+export const unisexNote = `Todos nuestros modelos son unisex, de la talla ${sizeRange}.`;
+export const modeloFeatures = (m: Modelo) => ['Unisex', ...m.data.features];
+
 export const soles = [
   { label: 'Suela delgada', hint: 'Máxima sensibilidad del terreno' },
   { label: 'Suela urbana', hint: 'Más amortiguación para la ciudad' },

@@ -16,6 +16,18 @@ export function reservation(model: string, { build, size, sole }: Choice) {
   };
 }
 
+// Mensaje del formulario de la tienda. '?' significa que la persona aún no lo sabe: se pide ayuda para elegirlo.
+export function orderLink(model: string, build: string, size: string): string {
+  const known = [
+    model === '?' ? 'quiero encargar un par' : `me interesa el modelo ${model}`,
+    build !== '?' && `tipo ${build.toLowerCase()}`,
+    size !== '?' && `talla ${size}`,
+  ].filter(Boolean);
+  const unsure = [model === '?' && 'el modelo', build === '?' && 'la confección', size === '?' && 'la talla'].filter((x) => x !== false);
+  const help = unsure.length ? ` ¿Me ayudan a elegir ${new Intl.ListFormat('es').format(unsure)}?` : '';
+  return waLink(`Hola Enraíza, ${known.join(', ')}.${help}`);
+}
+
 // Botones con data-option="build|size|sole" y data-value; el que tenga aria-pressed="true" es el valor inicial.
 export function initPicker(root: HTMLElement) {
   const model = root.dataset.model!;
