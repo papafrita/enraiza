@@ -44,7 +44,8 @@ Los favicons se generan desde el logo con `node scripts/favicons.mjs`.
 - [x] Dominio definitivo: `https://enraiza.cl` (`site.url`).
 - [ ] Testimonios reales (los actuales son de ejemplo).
 - [ ] Fechas, duración y valor de los talleres.
-- [ ] Confirmar horarios, nombres de los fundadores y email (página Contacto).
+- [x] Email: `contacto@enraiza.cl` (se reenvía al Gmail de Enraíza con Cloudflare Email Routing).
+- [ ] Confirmar horarios y nombres de los fundadores (página Contacto).
 - [ ] Confirmar tabla de tallas.
 - [ ] Confirmar textos de confección ergonómica / barefoot (`builds` en `src/lib/modelos.ts`).
 - [ ] Logo en SVG/PNG transparente (hoy se usa `mix-blend-mode: multiply` sobre PNG con fondo crema).

@@ -7,8 +7,8 @@ export const site = {
   address: 'Yungay 735, Valdivia',
   instagram: 'enraizazapatos',
   facebook: 'https://www.facebook.com/Enraizacalzado',
-  // PENDIENTE: confirmar con el cliente.
-  email: 'enraizacontacto@gmail.com',
+  // Se reenvía a enraizacontacto@gmail.com con Cloudflare Email Routing.
+  email: 'contacto@enraiza.cl',
   // Los testimonios actuales son de ejemplo: dejar en false hasta tener reales.
   showTestimonials: true,
 };
