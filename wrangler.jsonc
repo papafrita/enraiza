@@ -3,6 +3,9 @@
   // Publica la carpeta dist/ en Cloudflare como sitio estático (sin código de servidor).
   "name": "enraiza",
   "compatibility_date": "2026-12-01",
+  // Solo se sirve en enraiza.cl (dominio conectado en el panel de Cloudflare), no en *.workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"

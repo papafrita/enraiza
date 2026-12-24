@@ -16,12 +16,11 @@ npm run check    # chequeo de tipos
 
 ## Deploy
 
-Cada push a `main` publica el sitio en GitHub Pages (`.github/workflows/deploy.yml`):
-https://papafrita.github.io/enraiza/
+Cada push a `main` publica el sitio en Cloudflare (Workers, archivos estáticos): https://enraiza.cl
 
-El workflow le pasa a Astro la URL y el base path de Pages (`SITE_URL`, `BASE_PATH`); los links internos usan
-`url()` de `src/lib/url.ts` para respetarlo. Con un dominio propio configurado en Pages, el base path queda vacío
-y no hay que cambiar código.
+Cloudflare ejecuta `npm run build` y luego `npx wrangler deploy`, que sube `dist/` según `wrangler.jsonc`.
+El dominio, el DNS, la redirección de `www` y el correo (`contacto@enraiza.cl`, Email Routing) se administran en el
+panel de Cloudflare. El dominio está inscrito en NIC Chile.
 
 ## Dónde se edita cada cosa
 
