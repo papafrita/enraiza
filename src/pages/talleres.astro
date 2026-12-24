@@ -126,7 +126,7 @@ const faqs: [string, string][] = [
 
   <section class="container faq">
     <h2 class="h2">Preguntas sobre los talleres</h2>
-    <Accordion name="faq-talleres" items={faqs} class="faq-list" />
+    <Accordion name="faq-talleres" items={faqs} columns={2} />
   </section>
 
   <!-- PENDIENTE: fechas, duración y valor reales. -->
@@ -234,7 +234,6 @@ const faqs: [string, string][] = [
     flex-direction: column;
     gap: 24px;
   }
-  .faq :global(.faq-list) { max-width: 860px; }
 
   .dates-wrap { padding: var(--section-y) var(--gutter) 0; }
   .dates {
