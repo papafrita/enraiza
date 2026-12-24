@@ -118,11 +118,11 @@ const jsonLd = {
     </a>
   </section>
 
-  <section class="container split faq" style="--min:360px; --gap:clamp(32px,5vw,72px)">
+  <section class="container faq">
     <h2 class="h2 faq-title">
       <Icon name="circle-help" size={40} color="var(--orange)" />Preguntas frecuentes
     </h2>
-    <Accordion name="faq-contacto" items={faqs} />
+    <Accordion name="faq-contacto" items={faqs} columns={2} />
   </section>
 </Base>
 
@@ -249,7 +249,7 @@ const jsonLd = {
   .visit-copy strong { display: block; font: 400 21px/1.2 var(--font-display); color: var(--ink); }
   .visit-cta { font-weight: 600; color: var(--sage-dark); }
 
-  .faq { padding-top: var(--section-y); align-items: start; }
+  .faq { padding-top: var(--section-y); display: flex; flex-direction: column; gap: 24px; }
   .faq-title { display: flex; align-items: center; gap: 16px; }
   .faq-title :global(svg) { flex: none; }
 
@@ -263,7 +263,7 @@ const jsonLd = {
     .visit-copy strong { font-size: 19px; margin-bottom: 4px; }
     .visit-cta { grid-column: 1 / -1; font-size: 15px; }
 
-    .faq { --gap: 20px !important; }
+    .faq { gap: 18px; }
     .faq-title { gap: 12px; }
     .faq-title :global(svg) { width: 34px; height: 34px; }
   }

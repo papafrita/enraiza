@@ -168,7 +168,14 @@ main { flex: 1; }
 main:has(> section.band--pale:last-of-type) + .wave--footer { margin-top: 0; background: var(--sage-pale); }
 
 /* ---------- Acordeón (details/summary, exclusivo vía name) ---------- */
-.accordion { display: flex; flex-direction: column; gap: 12px; }
+.accordion {
+  --accordion-gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: var(--accordion-gap);
+  align-items: start;
+}
+.accordion-stack { display: flex; flex-direction: column; gap: var(--accordion-gap); }
 .accordion details { background: var(--sand); border-radius: 36px; overflow: hidden; }
 .accordion summary {
   list-style: none;
@@ -213,7 +220,7 @@ main:has(> section.band--pale:last-of-type) + .wave--footer { margin-top: 0; bac
   .btn-row { gap: 10px; width: 100%; }
   .btn-row .btn { flex: 1 1 auto; }
 
-  .accordion { gap: 10px; }
+  .accordion { --accordion-gap: 10px; }
   .accordion details { border-radius: 28px; }
   .accordion summary { gap: 14px; padding: 18px 20px; font-size: 19px; }
   .accordion summary:focus-visible { border-radius: 28px; }

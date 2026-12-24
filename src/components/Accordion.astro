@@ -4,21 +4,31 @@ interface Props {
   name: string;
   items: [q: string, a: string][];
   openFirst?: boolean;
+  /** Columnas en pantallas anchas; en angostas se apilan en el mismo orden. */
+  columns?: number;
   class?: string;
 }
-const { name, items, openFirst = true, class: className } = Astro.props;
+const { name, items, openFirst = true, columns = 1, class: className } = Astro.props;
+
+// Pilas independientes: al abrir una respuesta solo crece su columna, sin huecos en la otra.
+const perColumn = Math.ceil(items.length / columns);
+const stacks = Array.from({ length: columns }, (_, c) => items.slice(c * perColumn, (c + 1) * perColumn));
 ---
 
 <div class:list={['accordion', className]}>
   {
-    items.map(([q, a], i) => (
-      <details name={name} open={openFirst && i === 0}>
-        <summary>
-          <span>{q}</span>
-          <span class="toggle" aria-hidden="true" />
-        </summary>
-        <p>{a}</p>
-      </details>
+    stacks.map((stack, c) => (
+      <div class="accordion-stack">
+        {stack.map(([q, a], i) => (
+          <details name={name} open={openFirst && c === 0 && i === 0}>
+            <summary>
+              <span>{q}</span>
+              <span class="toggle" aria-hidden="true" />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
     ))
   }
 </div>
