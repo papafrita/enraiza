@@ -75,7 +75,7 @@ const jsonLd = {
             <span class="group-title" id="confeccion-label">Confección</span>
             <a href={url('/tienda/#confeccion')} class="guide-link">¿Cuál elegir?</a>
           </div>
-          <div class="chips" role="group" aria-labelledby="confeccion-label">
+          <div class="chips chips--options" role="group" aria-labelledby="confeccion-label">
             {
               builds.map((b) => (
                 <button type="button" class="chip option" data-option="build" data-value={b.label} aria-pressed="false">
@@ -92,7 +92,7 @@ const jsonLd = {
             <span class="group-title" id="talla-label">Tu talla</span>
             <a href={url('/tienda/#guia-tallas')} class="guide-link">Ver guía de tallas</a>
           </div>
-          <div class="chips" role="group" aria-labelledby="talla-label">
+          <div class="chips chips--sizes" role="group" aria-labelledby="talla-label">
             {
               sizes.map((s) => (
                 <button type="button" class="chip" data-option="size" data-value={s.talla} aria-pressed="false">
@@ -105,7 +105,7 @@ const jsonLd = {
 
         <div class="group">
           <span class="group-title" id="suela-label">Tipo de suela</span>
-          <div class="chips" role="group" aria-labelledby="suela-label">
+          <div class="chips chips--options" role="group" aria-labelledby="suela-label">
             {
               soles.map((s, i) => (
                 <button type="button" class="chip option" data-option="sole" data-value={s.label} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -261,4 +261,45 @@ const jsonLd = {
     align-items: start;
   }
   .others-grid :global(.model-card) { gap: 14px; }
+
+  @media (max-width: 900px) {
+    /* El texto queda alineado con el margen; el área táctil se extiende alrededor. */
+    .back { margin-left: -14px; padding-block: 14px; }
+    .guide-link { margin: -10px -4px; padding: 14px 4px; }
+    .chips--sizes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+    .chips--sizes .chip { min-width: 0; padding: 0; }
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+    /* Carrusel: se desliza con el dedo y la tarjeta siguiente asoma. */
+    .others { padding-block: 24px 40px; gap: 20px; }
+    .others-grid {
+      display: flex;
+      gap: 14px;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 4px var(--gutter);
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .others-grid::-webkit-scrollbar { display: none; }
+    .others-grid :global(.model-card) { flex: 0 0 min(66%, 260px); gap: 10px; scroll-snap-align: start; }
+  }
+  @media (max-width: 640px) {
+    .detail { padding-top: 12px; padding-bottom: 40px; gap: 8px; }
+    .detail .split { --gap: 24px !important; }
+    .info { gap: 20px; }
+    .info .lead { font-size: 18px; }
+    .features li { padding: 8px 14px; font-size: 14px; }
+
+    .chips--sizes { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .chips--options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .option { border-radius: 20px; padding: 12px 14px; }
+    .summary { padding: 20px; border-radius: 28px 28px 28px 10px; }
+
+    .gallery { padding-bottom: 40px; gap: 20px; }
+  }
+  @media (max-width: 480px) {
+    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

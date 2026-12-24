@@ -75,7 +75,7 @@ a:hover { color: var(--ink); }
 }
 
 /* ---------- Layout ---------- */
-.page { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+.page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
 main { flex: 1; }
 .container { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
 
@@ -112,6 +112,8 @@ main { flex: 1; }
   border-radius: 999px;
   white-space: nowrap;
 }
+/* Sobre la banda pálida la píldora se perdía: mismo color que el fondo. */
+.band--pale .kicker { background: var(--cream); }
 
 /* ---------- Botones ---------- */
 .btn {
@@ -162,6 +164,8 @@ main { flex: 1; }
 .band { background: var(--sage); color: var(--cream); }
 .band--pale { background: var(--sage-pale); color: var(--ink); }
 .band h2 { color: inherit; }
+/* Si la página termina en banda pálida, la onda del footer nace de ella y no de una franja crema. */
+main:has(> section.band--pale:last-of-type) + .wave--footer { margin-top: 0; background: var(--sage-pale); }
 
 /* ---------- Acordeón (details/summary, exclusivo vía name) ---------- */
 .accordion { display: flex; flex-direction: column; gap: 12px; }
@@ -194,3 +198,24 @@ main { flex: 1; }
 .accordion .toggle::before { content: "+"; }
 .accordion details[open] .toggle::before { content: "−"; }
 .accordion details p { padding: 0 28px 24px; font-size: 17px; max-width: 60ch; color: var(--ink-soft); }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 640px) {
+  .h1 { font-size: clamp(36px, 11vw, 44px); }
+  .h2 { font-size: clamp(29px, 8.6vw, 34px); }
+  .lead { font-size: 18px; }
+
+  .btn { padding-inline: 22px; }
+  .btn--outline { padding-inline: 20px; }
+  .btn--sm { padding-inline: 20px; }
+  .btn--outline.btn--sm { padding-inline: 18px; }
+  /* Los botones de una fila la llenan: lado a lado si caben, si no apilados del mismo ancho. */
+  .btn-row { gap: 10px; width: 100%; }
+  .btn-row .btn { flex: 1 1 auto; }
+
+  .accordion { gap: 10px; }
+  .accordion details { border-radius: 28px; }
+  .accordion summary { gap: 14px; padding: 18px 20px; font-size: 19px; }
+  .accordion summary:focus-visible { border-radius: 28px; }
+  .accordion details p { padding: 0 20px 20px; font-size: 16px; }
+}

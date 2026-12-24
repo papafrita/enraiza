@@ -60,7 +60,11 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
   });
-  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => {
+  // Tocar fuera del menú lo cierra.
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.site-header')) close();
+  });
+  window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => {
     if (e.matches) close();
   });
 </script>
@@ -70,9 +74,8 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgba(255, 247, 228, 0.94);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    /* Crema sólido, igual al fondo de los PNG del logo: con transparencia se les notaba el recuadro. */
+    background: var(--cream);
   }
   nav {
     padding-block: 16px;
@@ -89,8 +92,7 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
     align-items: center;
     gap: 10px;
   }
-  /* Los PNG tienen fondo crema: multiply los funde con el fondo. */
-  .logo img { width: auto; mix-blend-mode: multiply; }
+  .logo img { width: auto; }
   .logo img:first-child { height: 56px; }
   .logo img:last-child { height: 36px; }
   ul {
@@ -119,7 +121,7 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
   .menu-btn {
     display: none;
   }
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     nav {
       flex-wrap: nowrap;
       gap: 12px;
@@ -166,6 +168,12 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
       padding: 12px;
       box-shadow: 0 12px 32px rgba(31, 58, 49, 0.18);
       z-index: 20;
+      /* Teléfono horizontal: el menú se desplaza en vez de salirse de la pantalla. */
+      flex-wrap: nowrap;
+      max-height: calc(100vh - 84px);
+      max-height: calc(100dvh - 84px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     ul.open { display: flex; }
     ul li { display: flex; }

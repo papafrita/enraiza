@@ -71,7 +71,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
                 />
               </span>
               <span class="product-name">{m.data.name}</span>
-              <span class="product-kind">{m.data.kind} · Unisex</span>
+              <span class="product-kind">{m.data.kind}<span class="sep"> · </span><span class="unisex-tag">Unisex</span></span>
             </a>
           </li>
         ))
@@ -222,6 +222,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
   }
   .filter:hover { border-color: var(--sage-dark); }
   .filter[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  @media (pointer: coarse) { .filter { min-height: 44px; } }
   .catalog-count { font-size: 15px; color: var(--ink-soft); }
   .catalog-grid {
     list-style: none;
@@ -242,7 +243,17 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
     .product-photo { margin-bottom: 8px; }
     .product-name { font-size: 20px; }
-    .product-kind { font-size: 13px; line-height: 1.35; }
+    .product-kind { font-size: 14px; line-height: 1.4; }
+    .sep { display: none; }
+    .unisex-tag { display: block; }
+    /* Los cuatro filtros en una línea, repartidos a lo ancho. */
+    .catalog-bar { gap: 12px; padding-bottom: 14px; margin-bottom: 20px; }
+    .filters { width: 100%; gap: 6px; }
+    .filter { flex: 1 1 auto; min-height: 44px; padding: 0 8px; font-size: 14px; }
+  }
+
+  @media (max-width: 345px) {
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   .builds { padding-bottom: var(--section-y); display: flex; flex-direction: column; gap: 24px; }
@@ -301,7 +312,7 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
     display: grid;
     place-items: center;
   }
-  .production-link { font-weight: 600; white-space: nowrap; }
+  .production-link { font-weight: 600; white-space: nowrap; padding-block: 8px; }
 
   .guide {
     padding-bottom: var(--section-y);
@@ -347,4 +358,14 @@ const sizeCols = [sizes.slice(0, 6), sizes.slice(6)];
   td { background: var(--cream); padding: 9px 16px; }
   td:first-child { border-radius: 999px 0 0 999px; }
   td:last-child { border-radius: 0 999px 999px 0; font-weight: 700; }
+  @media (max-width: 640px) {
+    .intro .btn { align-self: stretch; }
+    .builds { gap: 20px; }
+    .builds-grid { gap: 14px; }
+    /* 34–39 y 40–45 lado a lado: la tabla completa entra en una pantalla. */
+    .table-box { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+    table { font-size: 16px; }
+    th { padding: 6px 0 6px 12px; font-size: 12px; letter-spacing: 0.06em; }
+    td { padding: 9px 0 9px 12px; }
+  }
 </style>

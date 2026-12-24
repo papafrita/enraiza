@@ -222,6 +222,14 @@ const jsonLd = {
   .card-title { font: 400 26px/1.15 var(--font-display); margin-top: auto; overflow-wrap: anywhere; }
   .card-title--sm { font-size: 19px; }
   .card-text { font-size: 15px; }
+  /* Una columna de pedidos: 2 × 2 si cabe el usuario de Instagram completo, si no apiladas. */
+  @media (max-width: 847px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 679px) {
+    .cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .card { padding: 18px 20px; gap: 8px; }
+  }
 
   .visit-card {
     display: flex;
@@ -244,4 +252,19 @@ const jsonLd = {
   .faq { padding-top: var(--section-y); align-items: start; }
   .faq-title { display: flex; align-items: center; gap: 16px; }
   .faq-title :global(svg) { flex: none; }
+
+  @media (max-width: 640px) {
+    .order-form { padding: 24px 20px; border-radius: 28px 44px 28px 28px; }
+    .order-form button { align-self: stretch; }
+    .form-note { text-align: center; text-wrap: balance; }
+
+    .visit-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px 16px; padding: 16px; }
+    .visit-copy { font-size: 15px; line-height: 1.45; }
+    .visit-copy strong { font-size: 19px; margin-bottom: 4px; }
+    .visit-cta { grid-column: 1 / -1; font-size: 15px; }
+
+    .faq { --gap: 20px !important; }
+    .faq-title { gap: 12px; }
+    .faq-title :global(svg) { width: 34px; height: 34px; }
+  }
 </style>

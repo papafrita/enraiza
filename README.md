@@ -48,5 +48,5 @@ Los favicons se generan desde el logo con `node scripts/favicons.mjs`.
 - [ ] Confirmar horarios y nombres de los fundadores (página Contacto).
 - [ ] Confirmar tabla de tallas.
 - [ ] Confirmar textos de confección ergonómica / barefoot (`builds` en `src/lib/modelos.ts`).
-- [ ] Logo en SVG/PNG transparente (hoy se usa `mix-blend-mode: multiply` sobre PNG con fondo crema).
+- [ ] Logo en SVG/PNG transparente (hoy es un PNG con fondo crema `#FFF7E4`; por eso el header usa ese mismo color sólido).
 - [ ] Fotos en alta resolución, sobre todo `medir-pie.png` y `taller-visita.png`.

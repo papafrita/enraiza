@@ -151,7 +151,7 @@ const steps = [
 
   .values {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
     align-items: stretch;
     padding-bottom: var(--section-y);
@@ -207,12 +207,26 @@ const steps = [
   .step-title { font: 400 20px/1.15 var(--font-display); max-width: 16ch; }
   .step-text { font-size: 14px; color: var(--ink-soft); max-width: 24ch; }
   @media (max-width: 1000px) {
-    .process ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .process li::after { display: none; }
+    /* 3 + 2 centrados. */
+    .process ol { display: flex; flex-wrap: wrap; justify-content: center; }
+    .process li { flex: 0 0 calc((100% - 36px) / 3); }
+    .process li:not(:last-child)::after { display: none; }
   }
   @media (max-width: 640px) {
-    .process ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
-    .step-visual { width: 100px; height: 100px; }
+    /* Pasos en lista: foto a la izquierda, texto a la derecha. */
+    .process { gap: 22px; }
+    .process ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .process li {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 2px 18px;
+      align-content: center;
+      text-align: left;
+    }
+    .step-visual { grid-row: 1 / span 2; width: 84px; height: 84px; margin: 0; }
+    .step-n { width: 30px; height: 30px; }
+    .step-title { align-self: end; max-width: none; }
+    .step-text { align-self: start; max-width: 34ch; font-size: 15px; line-height: 1.45; }
   }
 
   .pairs { padding-top: var(--section-y); }
@@ -221,11 +235,33 @@ const steps = [
   .pairs-head p { max-width: 52ch; }
   .pairs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
-    align-items: start;
+    align-items: stretch;
   }
-  .pairs figure { overflow: hidden; background: var(--sand); border-radius: var(--radius-organic); }
+  .pairs figure { margin: 0; overflow: hidden; background: var(--sand); border-radius: var(--radius-organic); }
   .pairs figure :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .pairs figcaption { padding: 16px 20px 20px; font: 400 19px/1.2 var(--font-display); }
+  @media (max-width: 900px) {
+    /* La sombra de la foto baja hasta el título cuando todo queda en una columna. */
+    .intro { --gap: 60px; }
+    .pairs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .values { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .value { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 16px; padding: 20px; }
+    .value .dot { grid-row: 1 / span 2; }
+    .value h2 { font-size: 22px; }
+    .value p { line-height: 1.45; }
+  }
+  @media (max-width: 640px) {
+    .backdrop { inset: 8% -5% -6% 9%; }
+    .intro { --gap: 50px; }
+    .intro-text { gap: 16px; }
+    .intro-text .first { font-size: 19px; }
+    .pairs-head { margin-bottom: 22px; }
+    .pairs-grid { gap: 12px; }
+    .pairs figure { border-radius: 22px 22px 22px 8px; }
+    .pairs figcaption { padding: 12px 14px 16px; font-size: 16px; }
+  }
 </style>

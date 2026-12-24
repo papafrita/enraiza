@@ -369,7 +369,7 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
   .tg {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     padding: 5px;
     border-radius: 999px;
     background: var(--sand);
@@ -652,7 +652,7 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
     .v-side { flex-basis: 64%; max-width: 240px; }
     .stage-cap { font-size: 15px; }
     .points-kicker { display: none; }
-    .points { gap: 4px; }
+    .points { gap: 4px; grid-auto-rows: auto; }
     .pt { padding: 7px 10px; gap: 10px; font-size: 13.5px; line-height: 1.35; border-radius: 14px; }
     .pt-num { width: 26px; height: 26px; font-size: 13px; }
     .pt-zone { display: none; }
@@ -663,5 +663,13 @@ const badgeStyle = (t: { x: number; y: number }, f: { x: number; y: number }) =>
     .tg-btn { min-height: 48px; padding: 0 10px; gap: 7px; font-size: 16px; }
     .tg-pre { display: none; }
     .tg-short { display: inline; }
+  }
+  @container (max-width: 335px) {
+    .tg-btn { padding: 0 6px; gap: 6px; font-size: 15px; }
+    .tg-mark { width: 22px; height: 22px; }
+  }
+  @container (max-width: 290px) {
+    .tg-btn { gap: 5px; font-size: 14px; }
+    .tg-mark { width: 20px; height: 20px; font-size: 11px; }
   }
 </style>

@@ -79,6 +79,13 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
   .fb { color: var(--sage-light); font: 400 20px/1.2 var(--font-display); }
   .email { color: var(--sage-pale); margin-top: 10px; }
   .legal { padding-top: 16px; padding-bottom: 24px; font-size: 14px; color: var(--sage-light); text-align: center; }
+  /* Pantallas táctiles: enlaces con alto suficiente para el dedo. */
+  @media (pointer: coarse) {
+    .follow { gap: 0; }
+    .follow a { padding-block: 9px; }
+    .email { margin-top: 0; }
+    .address { padding-block: 6px; }
+  }
   @media (max-width: 640px) {
     .cols {
       grid-template-columns: 1fr;
@@ -92,9 +99,9 @@ import { site, igHandle, igLink, fbLink, mailLink, waGeneral } from '../site.con
     .socials { gap: 10px; }
     .round { width: 44px; height: 44px; }
     /* Íconos arriba ya enlazan a redes: en móvil solo quedan correo y dirección. */
-    .follow { align-items: center; text-align: center; gap: 4px; font-size: 15px; }
+    .follow { align-items: center; text-align: center; gap: 0; font-size: 15px; }
     .label, .handle, .fb { display: none; }
-    .email { margin-top: 0; overflow-wrap: anywhere; }
-    .legal { padding-top: 12px; padding-bottom: 24px; font-size: 13px; }
+    .email { margin-top: 0; padding: 10px 12px; overflow-wrap: anywhere; }
+    .legal { padding-top: 12px; padding-bottom: 24px; font-size: 13px; text-wrap: balance; }
   }
 </style>

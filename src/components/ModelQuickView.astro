@@ -30,13 +30,14 @@ const initial = reservation(m.name, { sole: soles[0].label });
   />
   <span class="text">
     <span class="name">{m.name}</span>
-    <span class="kind">{m.kind} · Ver detalle</span>
+    <span class="kind">{m.kind}<span class="sep"> · </span><span class="more">Ver detalle</span></span>
   </span>
 </button>
 
 <dialog id={dialogId} class="quickview" aria-labelledby={titleId} data-quickview>
+  <!-- Fuera del área con scroll, para que cerrar quede siempre a mano. -->
+  <button type="button" class="close" data-close aria-label={`Cerrar detalle de ${m.name}`}>✕</button>
   <div class="quickview-inner" data-quickview-picker data-model={m.name}>
-    <button type="button" class="close" data-close aria-label={`Cerrar detalle de ${m.name}`}>✕</button>
     <div class="quickview-media">
       <Picture
         src={m.image}
@@ -45,7 +46,6 @@ const initial = reservation(m.name, { sole: soles[0].label });
         sizes="(min-width: 940px) 420px, 100vw"
         formats={['avif', 'webp']}
         fallbackFormat="jpg"
-        style="aspect-ratio:1"
       />
     </div>
     <div class="quickview-info">
@@ -58,7 +58,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
 
       <div class="group">
         <span class="group-title">Confección</span>
-        <div class="chips">
+        <div class="chips chips--options">
           {builds.map((b) => (
             <button type="button" class="chip option" data-option="build" data-value={b.label} aria-pressed="false">
               <span class="option-label">{b.label}</span>
@@ -70,7 +70,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
 
       <div class="group">
         <span class="group-title">Tu talla</span>
-        <div class="chips">
+        <div class="chips chips--sizes">
           {sizes.map((s) => (
             <button type="button" class="chip" data-option="size" data-value={s.talla} aria-pressed="false">{s.talla}</button>
           ))}
@@ -79,7 +79,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
 
       <div class="group">
         <span class="group-title">Tipo de suela</span>
-        <div class="chips">
+        <div class="chips chips--options">
           {soles.map((s, i) => (
             <button type="button" class="chip option" data-option="sole" data-value={s.label} aria-pressed={i === 0 ? 'true' : 'false'}>
               <span class="option-label">{s.label}</span>
@@ -131,22 +131,26 @@ const initial = reservation(m.name, { sole: soles[0].label });
     padding: 0;
     width: min(920px, calc(100vw - 32px));
     max-height: min(90vh, 900px);
+    max-height: min(90dvh, 900px);
+    overflow: hidden;
     border-radius: 40px;
     background: var(--cream);
     color: var(--ink);
   }
   .quickview::backdrop { background: rgba(31, 58, 49, 0.55); }
   .quickview-inner {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: clamp(20px, 3vw, 36px);
     padding: clamp(20px, 3vw, 36px);
     overflow: auto;
+    overscroll-behavior: contain;
     max-height: min(90vh, 900px);
+    max-height: min(90dvh, 900px);
   }
   .close {
     position: absolute;
+    z-index: 1;
     top: 14px;
     right: 14px;
     width: 44px;
@@ -160,7 +164,7 @@ const initial = reservation(m.name, { sole: soles[0].label });
     line-height: 1;
   }
   .close:hover { background: var(--ink-hover); }
-  .quickview-media :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-photo); }
+  .quickview-media :global(img) { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-photo); }
   .quickview-info { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   .quickview-info h3 { font-size: clamp(36px, 4vw, 56px); }
   .quickview-info .lead { font-size: 17px; }
@@ -202,7 +206,26 @@ const initial = reservation(m.name, { sole: soles[0].label });
   .note { font-size: 13px; color: var(--ink-soft); }
 
   @media (max-width: 760px) {
-    .quickview-inner { grid-template-columns: 1fr; }
-    .quickview-media :global(img) { aspect-ratio: 4/3; }
+    /* La página de atrás no se mueve mientras el detalle está abierto. */
+    :global(html:has(dialog[open])) { overflow: hidden; }
+    .quickview { width: calc(100vw - 24px); max-width: none; border-radius: 28px; }
+    .quickview-inner { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .quickview-media :global(img) { height: auto; aspect-ratio: 4/3; border-radius: 14px; }
+  }
+  @media (max-width: 640px) {
+    .model-card { gap: 10px; }
+    .name { font-size: 22px; }
+    .kind { font-size: 14px; line-height: 1.4; }
+    .sep { display: none; }
+    .more { display: block; font-weight: 600; color: var(--sage-dark); }
+
+    .chips--sizes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .chips--sizes .chip { min-width: 0; padding: 0; }
+    .chips--options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .option { border-radius: 20px; padding: 12px 14px; }
+
+    .summary { padding: 16px; border-radius: 20px 20px 20px 10px; }
+    .summary-actions .btn { width: 100%; }
+    .detail-link { padding-block: 10px; }
   }
 </style>

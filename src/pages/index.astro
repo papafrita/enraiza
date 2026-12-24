@@ -207,6 +207,14 @@ const testimonials = [
     padding: 14px;
     font: 400 17px/1.1 var(--font-display);
   }
+  @media (max-width: 640px) {
+    /* La mancha naranja sobresale por arriba de la foto: el espacio extra la separa de los botones. */
+    .hero { --gap: 48px; }
+    .hero-text { gap: 20px; }
+    .hero h1 { font-size: clamp(35px, 10.6vw, 44px); }
+    .blob-orange { right: -5%; }
+    .hero-dot { left: -5%; bottom: -5%; }
+  }
 
   /* Por qué */
   .why {
@@ -255,9 +263,10 @@ const testimonials = [
   .why-variants input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
   .why:has(input[value='a']:checked) .why-variant--b,
   .why:has(input[value='b']:checked) .why-variant--a { display: none; }
+  @media (pointer: coarse) { .why-variants label span { padding-block: 13px; } }
   @media (max-width: 420px) {
     .why-variants-label { display: none; }
-    .why-variants label span { padding: 9px 13px; font-size: 14px; }
+    .why-variants label span { padding: 13px; font-size: 14px; }
   }
 
   /* Modelos */
@@ -280,6 +289,12 @@ const testimonials = [
   }
   @media (max-width: 900px) {
     .models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  }
+  @media (max-width: 640px) {
+    .models { padding-top: 12px; }
+    .models-head { gap: 16px; margin-bottom: 22px; }
+    .models-title { gap: 8px; }
+    .models-grid { gap: 26px 14px; }
   }
 
   /* Talleres teaser */
@@ -309,6 +324,12 @@ const testimonials = [
     border-radius: 56% 44% 48% 52% / 52% 48% 52% 48%;
     border: 10px solid var(--cream);
     transform: rotate(4deg);
+  }
+  @media (max-width: 640px) {
+    .teaser { padding: 26px 22px 30px; border-radius: 32px; }
+    .teaser-text { gap: 16px; }
+    .teaser-text p { font-size: 17px; }
+    .teaser :global(.teaser-img) { width: min(82%, 260px); }
   }
 
   /* Testimonios */

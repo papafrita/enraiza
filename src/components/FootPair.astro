@@ -864,9 +864,14 @@ const criteria = [
     .opta-cmp { animation: opta-fade-in 200ms ease; }
   }
 
+  /* Teléfonos: zonas en 2 × 2, "Antepié" no cabe en un cuarto del ancho. */
+  @media (max-width: 440px) {
+    .opta-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opta-chip { font-size: 14.5px; gap: 8px; }
+  }
   @media (max-width: 380px) {
-    .opta-chip { font-size: 12.5px; gap: 4px; }
-    .opta-chip-num { width: 18px; height: 18px; }
+    .opta-seg-btn { gap: 6px; padding-inline: 6px; font-size: 14px; }
+    .opta-block-tag { gap: 4px; font-size: 11px; letter-spacing: 0; }
     .opta-block { padding: 9px 10px 10px; font-size: 13.5px; }
     .opta-block strong { font-size: 16px; }
   }

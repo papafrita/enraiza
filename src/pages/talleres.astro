@@ -7,7 +7,8 @@ import { igHandle, igLink, fbLink, waTaller } from '../site.config';
 import workshop from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM.jpeg';
 import craftDetail from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM (2).jpeg';
 import workshopWide from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.21 PM (1).jpeg';
-import shoemakingMentors from '../assets/new_material/WhatsApp Image 2026-10-12 at 10.58.20 PM (1).jpeg';
+// Recorte de "new_material/… 10.58.20 PM (1).jpeg", que trae un marco café incrustado.
+import shoemakingMentors from '../assets/taller-manual.jpg';
 
 const learn = [
   { title: 'Medidas y horma', text: 'Cómo leer el pie y elegir una horma respetuosa.' },
@@ -49,7 +50,7 @@ const faqs: [string, string][] = [
       <a href={waTaller} target="_blank" rel="noopener" class="btn btn--orange">Quiero inscribirme</a>
     </div>
     <div class="figure hero-figure">
-      <div class="deco" aria-hidden="true" style="left:-7%;top:-6%;width:44%;background:var(--sage-light)"></div>
+      <div class="deco hero-dot" aria-hidden="true"></div>
       <Picture
         src={workshop}
         alt="Artesana trabajando en un zapato en su taller"
@@ -151,6 +152,7 @@ const faqs: [string, string][] = [
   .hero-text .lead { max-width: 42ch; }
   .hero-figure { justify-self: center; width: min(100%, 460px); }
   .hero-figure :global(img) { aspect-ratio: 1; border-radius: var(--shape-blob-a); }
+  .hero-dot { left: -7%; top: -6%; width: 44%; background: var(--sage-light); }
 
   .learn {
     padding-block: var(--section-y-tight);
@@ -200,7 +202,30 @@ const faqs: [string, string][] = [
   .includes-list li { background: var(--sage-pale); font-size: 17px; }
 
   @media (max-width: 760px) {
-    .workshop-gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .workshop-gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .hero { --gap: 44px; }
+    .hero-text { gap: 18px; }
+    .hero-dot { left: -5%; }
+
+    /* Número a la izquierda y texto al lado: la lista ocupa la mitad del alto. */
+    .learn { gap: 20px; }
+    .learn ol { gap: 10px; }
+    .learn li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 8px; padding: 16px 20px 16px 18px; }
+    .learn-n { grid-row: 1 / span 2; font-size: 26px; }
+    .learn-title { font-size: 19px; }
+    .learn-text { line-height: 1.45; }
+
+    .workshop-photo :global(img) { aspect-ratio: 1; object-position: 50% 30%; }
+    .workshop-photo--mentors :global(img) { aspect-ratio: 4 / 5; }
+    .workshop-gallery-grid { gap: 14px; }
+
+    .includes { --gap: 20px !important; }
+    .includes-text { gap: 12px; }
+    .check-pill { padding: 11px 20px 11px 12px; }
+    .faq { gap: 18px; }
+    .dates { padding: 26px 22px; border-radius: 32px; gap: 16px; }
   }
 
   .faq {

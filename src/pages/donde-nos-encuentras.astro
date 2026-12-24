@@ -170,14 +170,15 @@ const directions = [
     text-transform: uppercase;
     color: var(--sage-dark);
   }
-  .tour-title { font: 400 19px/1.2 var(--font-display); }
+  .tour-title { font: 400 19px/1.2 var(--font-display); text-wrap: balance; }
   .tour video {
     display: block;
-    width: 100%;
+    /* El ancho sale del alto disponible: el video vertical entra completo, sin recortes. */
+    width: min(100%, 72vh * 9 / 16);
+    width: min(100%, 72svh * 9 / 16);
     max-width: 310px;
     margin-inline: auto;
     aspect-ratio: 9 / 16;
-    max-height: 72vh;
     object-fit: cover;
     background: var(--sand);
     border-radius: 18px;
@@ -217,5 +218,13 @@ const directions = [
     object-fit: cover;
     border: 3px solid var(--cream);
   }
-  .maps-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; width: fit-content; }
+  .maps-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; width: fit-content; padding-block: 8px; }
+
+  @media (max-width: 640px) {
+    .visit-text { gap: 18px; }
+    .visit-info { padding: 18px; }
+    .tour { width: 100%; }
+    .tour video { max-width: none; }
+    .directions { gap: 12px; padding: 6px 6px 2px; }
+  }
 </style>
