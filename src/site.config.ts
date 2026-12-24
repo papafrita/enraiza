@@ -10,7 +10,7 @@ export const site = {
   // Se reenvía a enraizacontacto@gmail.com con Cloudflare Email Routing.
   email: 'contacto@enraiza.cl',
   // Los testimonios actuales son de ejemplo: dejar en false hasta tener reales.
-  showTestimonials: true,
+  showTestimonials: false,
 };
 
 export const igHandle = '@' + site.instagram;
